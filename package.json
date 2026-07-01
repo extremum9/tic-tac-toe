@@ -1,0 +1,7 @@
+{
+  "name": "tic-tac-toe",
+  "version": "0.0.0",
+  "private": "true",
+  "workspaces": ["frontend", "backend"],
+  "packageManager": "pnpm@10.26.1"
+}
