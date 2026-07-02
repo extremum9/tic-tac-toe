@@ -2,6 +2,24 @@
   "name": "tic-tac-toe",
   "version": "0.0.0",
   "private": "true",
-  "workspaces": ["frontend", "backend"],
-  "packageManager": "pnpm@10.26.1"
+  "type": "module",
+  "scripts": {
+    "commit": "cz"
+  },
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "packageManager": "pnpm@10.26.1",
+  "config": {
+    "commitizen": {
+      "path": "node_modules/cz-git"
+    }
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.2.0",
+    "@commitlint/config-conventional": "21.2.0",
+    "commitizen": "4.3.2",
+    "cz-git": "1.13.1"
+  }
 }
