@@ -6,10 +6,6 @@
   "scripts": {
     "commit": "cz"
   },
-  "workspaces": [
-    "frontend",
-    "backend"
-  ],
   "packageManager": "pnpm@10.26.1",
   "config": {
     "commitizen": {
