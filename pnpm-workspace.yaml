@@ -1,3 +1,14 @@
 packages:
   - 'frontend'
   - 'backend'
+
+# The minimum age (in minutes) a package release must have to be installed
+# 1440 minutes = 1 day
+minimumReleaseAge: 1440
+
+# Prevent installation of transitive dependencies from exotic sources
+# (like git repositories or direct tarball URLs)
+blockExoticSubdeps: true
+
+# Prevent installation of a package if its trust level has degraded
+trustPolicy: no-downgrade
