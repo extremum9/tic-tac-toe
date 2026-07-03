@@ -4,7 +4,9 @@
   "private": "true",
   "type": "module",
   "scripts": {
-    "commit": "cz"
+    "commit": "cz",
+    "format": "prettier --write \"{frontend/{src,e2e},backend}/**/*.+(ts|js|json|html|scss)\"",
+    "lint": "eslint --fix \"{frontend,backend}/**/*.ts\""
   },
   "packageManager": "pnpm@10.26.1",
   "config": {
@@ -15,7 +17,14 @@
   "devDependencies": {
     "@commitlint/cli": "21.2.0",
     "@commitlint/config-conventional": "21.2.0",
+    "@eslint/js": "10.0.1",
     "commitizen": "4.3.2",
-    "cz-git": "1.13.1"
+    "cz-git": "1.13.1",
+    "eslint": "10.6.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-import-resolver-typescript": "4.4.5",
+    "eslint-plugin-import-x": "4.17.1",
+    "prettier": "3.9.4",
+    "typescript-eslint": "8.62.1"
   }
 }
