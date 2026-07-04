@@ -18,8 +18,10 @@ export default {
         'chore',
         'revert'
       ]
-    ]
+    ],
+    'scope-enum': [2, 'always', ['frontend', 'backend']]
   },
+
   prompt: {
     useEmoji: true,
     types: [
