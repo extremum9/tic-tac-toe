@@ -1,23 +1,28 @@
 import eslint from '@eslint/js';
 import { defineConfig } from 'eslint/config';
-import { importX } from 'eslint-plugin-import-x';
-import eslintConfigPrettier from 'eslint-config-prettier';
+import eslintPluginImportX from 'eslint-plugin-import-x';
 import tseslint from 'typescript-eslint';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import angularEslint from 'angular-eslint';
+import eslintPluginVitest from '@vitest/eslint-plugin';
+import eslintConfigPrettier from 'eslint-config-prettier';
 
-export default defineConfig(
+export default defineConfig([
   {
     files: ['**/*.ts'],
     extends: [
       eslint.configs.recommended,
       ...tseslint.configs.recommended,
       ...tseslint.configs.stylistic,
-      importX.flatConfigs.recommended,
-      importX.flatConfigs.typescript
+      eslintPluginImportX.flatConfigs.recommended,
+      eslintPluginImportX.flatConfigs.typescript
     ],
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        noWarnOnMultipleProjects: true,
+        projectService: {
+          allowDefaultProject: ['frontend/playwright.config.ts']
+        },
         tsconfigRootDir: import.meta.dirname
       }
     },
@@ -79,11 +84,7 @@ export default defineConfig(
       'import-x/no-extraneous-dependencies': [
         'error',
         {
-          devDependencies: [
-            '**/*.spec.ts',
-            'frontend/**/*.e2e-spec.ts',
-            'frontend/vitest.config.ts'
-          ]
+          devDependencies: ['**/*.spec.ts', 'frontend/**/*.e2e-spec.ts', 'frontend/**/*.config.ts']
         }
       ],
       'import-x/no-duplicates': [
@@ -94,5 +95,68 @@ export default defineConfig(
       ]
     }
   },
+  {
+    files: ['frontend/src/**/*.ts'],
+    extends: [...angularEslint.configs.tsRecommended],
+    processor: angularEslint.processInlineTemplates,
+    rules: {
+      '@angular-eslint/directive-selector': [
+        'error',
+        {
+          type: 'attribute',
+          prefix: 'ttt',
+          style: 'camelCase'
+        }
+      ],
+      '@angular-eslint/component-selector': [
+        'error',
+        {
+          type: 'element',
+          prefix: 'ttt',
+          style: 'kebab-case'
+        }
+      ],
+      '@angular-eslint/prefer-signals': 'error',
+      '@typescript-eslint/no-floating-promises': [
+        'error',
+        {
+          allowForKnownSafeCalls: [
+            { from: 'package', package: '@angular/router', name: ['navigate', 'navigateByUrl'] }
+          ]
+        }
+      ],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'rxjs/operators'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    files: ['frontend/src/**/*.spec.ts'],
+    extends: [eslintPluginVitest.configs.recommended]
+  },
+  {
+    files: ['frontend/src/**/*.html'],
+    extends: [
+      ...angularEslint.configs.templateRecommended,
+      ...angularEslint.configs.templateAccessibility
+    ],
+    rules: {
+      '@angular-eslint/template/eqeqeq': [
+        'error',
+        {
+          allowNullOrUndefined: true
+        }
+      ],
+      '@angular-eslint/template/prefer-control-flow': 'error',
+      '@angular-eslint/template/prefer-self-closing-tags': 'error'
+    }
+  },
   eslintConfigPrettier
-);
+]);
