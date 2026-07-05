@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "e2e": "ng e2e"
+    "e2e": "ng e2e",
+    "e2e:ui": "ng e2e --ui"
   },
   "private": true,
   "packageManager": "pnpm@10.26.1",
