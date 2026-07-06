@@ -84,7 +84,12 @@ export default defineConfig([
       'import-x/no-extraneous-dependencies': [
         'error',
         {
-          devDependencies: ['**/*.spec.ts', 'frontend/**/*.e2e-spec.ts', 'frontend/**/*.config.ts']
+          devDependencies: [
+            '**/*.spec.ts',
+            'frontend/**/*.e2e-spec.ts',
+            'frontend/**/*.config.ts',
+            'frontend/src/setup-test.ts'
+          ]
         }
       ],
       'import-x/no-duplicates': [

@@ -1,24 +1,19 @@
 import { TestBed } from '@angular/core/testing';
+import { page } from 'vitest/browser';
 
 import { App } from './app';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App]
-    }).compileComponents();
-  });
-
-  it('should create the app', () => {
+describe(`${App.name}`, () => {
+  const setup = () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+    const title = page.getByRole('heading', { level: 1 });
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
+    return { fixture, title };
+  };
+
+  test('should have title', async () => {
+    const { title } = setup();
+
+    await expect.element(title).toHaveTextContent('Tic Tac Toe');
   });
 });

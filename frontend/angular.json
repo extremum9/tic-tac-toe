@@ -76,7 +76,13 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runnerConfig": true,
+            "setupFiles": ["src/setup-test.ts"],
+            "browsers": ["ChromiumHeadless"],
+            "reporters": ["default"]
+          }
         },
         "e2e": {
           "builder": "playwright-ng-schematics:playwright",

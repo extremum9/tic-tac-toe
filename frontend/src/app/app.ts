@@ -2,10 +2,8 @@ import { Component, signal } from '@angular/core';
 
 @Component({
   selector: 'ttt-root',
-  imports: [],
-  template: ` <h1>Hello, {{ title() }}</h1> `,
-  styles: []
+  template: `<h1>{{ title() }}</h1>`
 })
 export class App {
-  protected readonly title = signal('frontend');
+  protected readonly title = signal('Tic Tac Toe');
 }
