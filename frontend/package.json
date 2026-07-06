@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:ui": "ng test --ui",
     "e2e": "ng e2e",
     "e2e:ui": "ng e2e --ui"
   },
@@ -36,6 +37,6 @@
     "postcss": "8.5.16",
     "tailwindcss": "4.3.2",
     "typescript": "6.0.3",
-    "vitest": "4.1.8"
+    "vitest": "4.1.9"
   }
 }
