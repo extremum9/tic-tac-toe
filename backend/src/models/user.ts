@@ -1,0 +1,40 @@
+import { model, Schema } from 'mongoose';
+
+import { comparePassword, hashPassword } from '../utilities';
+
+const userSchema = new Schema(
+  {
+    username: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      minlength: 3,
+      maxlength: 20
+    },
+    password: {
+      type: String,
+      required: true,
+      select: false,
+      minlength: 8,
+      trim: true
+    }
+  },
+  {
+    timestamps: true,
+    methods: {
+      verifyPassword(password: string): Promise<boolean> {
+        return comparePassword(password, this.password);
+      }
+    }
+  }
+);
+
+userSchema.pre('save', async function (): Promise<void> {
+  if (!this.isModified('password')) {
+    return;
+  }
+  this.password = await hashPassword(this.password);
+});
+
+export const UserModel = model('User', userSchema);
