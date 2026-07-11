@@ -2,23 +2,42 @@
 import { createServer } from 'node:http';
 
 import mongoose from 'mongoose';
-import express from 'express';
 import cors from 'cors';
+import express, { json, urlencoded } from 'express';
+import session from 'express-session';
+import { RedisStore } from 'connect-redis';
 import { createClient } from 'redis';
 
 import config from './config';
 
 const app = express();
-const server = createServer();
-const redisClient = createClient({ url: config.REDIS_URL! });
-
 app.use(
   cors({
     origin: process.env['CORS_ORIGIN'],
     credentials: true
   })
 );
+app.use(json());
+app.use(urlencoded({ extended: true }));
+
+const redisClient = createClient({ url: config.REDIS_URL! });
 redisClient.on('error', (error) => console.error('Redis Client Error', error));
+
+app.use(
+  session({
+    store: new RedisStore({ client: redisClient }),
+    secret: config.SESSION_SECRET!,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: process.env['NODE_ENV'] === 'production',
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    }
+  })
+);
+
+const server = createServer(app);
 
 const main = async () => {
   try {
