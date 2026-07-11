@@ -21,5 +21,6 @@
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true
-  }
+  },
+  "include": ["src/**/*.d.ts", "src/**/*.ts"]
 }

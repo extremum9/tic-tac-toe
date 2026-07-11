@@ -37,4 +37,4 @@ userSchema.pre('save', async function (): Promise<void> {
   this.password = await hashPassword(this.password);
 });
 
-export const UserModel = model('User', userSchema);
+export const User = model('User', userSchema);
