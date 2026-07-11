@@ -9,6 +9,7 @@ import { RedisStore } from 'connect-redis';
 import { createClient } from 'redis';
 
 import config from './config';
+import userController from './controllers/user';
 
 const app = express();
 app.use(
@@ -36,6 +37,20 @@ app.use(
     }
   })
 );
+
+mongoose.set('toJSON', {
+  virtuals: true,
+  transform: (_, converted: Record<string, unknown>) => {
+    delete converted['_id'];
+    delete converted['__v'];
+    delete converted['createdAt'];
+    delete converted['updatedAt'];
+    delete converted['password'];
+    return converted;
+  }
+});
+
+app.post('/api/users', userController.register);
 
 const server = createServer(app);
 
