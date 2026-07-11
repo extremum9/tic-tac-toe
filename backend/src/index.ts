@@ -51,6 +51,7 @@ mongoose.set('toJSON', {
 });
 
 app.post('/api/users', userController.register);
+app.post('/api/users/authenticate', userController.login);
 
 const server = createServer(app);
 

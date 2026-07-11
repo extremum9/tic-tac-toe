@@ -15,6 +15,18 @@ const register = async (request: Request, response: Response) => {
   return response.status(201).json(newUser);
 };
 
+const login = async (request: Request, response: Response) => {
+  const { username, password } = request.body;
+  const user = await User.findOne({ username }).select('+password');
+  if (!user || !(await user.verifyPassword(password))) {
+    return response.status(401).json({ error: 'Unauthorized', url: request.originalUrl });
+  }
+  request.session.userId = user.id;
+
+  return response.status(200).json(user);
+};
+
 export default {
-  register
+  register,
+  login
 } as const;
