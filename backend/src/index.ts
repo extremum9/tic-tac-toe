@@ -28,6 +28,7 @@ app.use(
   session({
     store: new RedisStore({ client: redisClient }),
     secret: config.SESSION_SECRET!,
+    name: config.SESSION_COOKIE_NAME,
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -52,6 +53,7 @@ mongoose.set('toJSON', {
 
 app.post('/api/users', userController.register);
 app.post('/api/users/authenticate', userController.login);
+app.post('/api/users/logout', userController.logout);
 
 const server = createServer(app);
 

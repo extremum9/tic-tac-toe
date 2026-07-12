@@ -1,6 +1,7 @@
 import { User } from '../models/user';
+import config from '../config';
 
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 
 const register = async (request: Request, response: Response) => {
   const { username, password } = request.body;
@@ -8,7 +9,6 @@ const register = async (request: Request, response: Response) => {
   if (exists) {
     return response.status(409).json({ error: 'Conflict', url: request.originalUrl });
   }
-
   const newUser = await User.create({ username, password });
   request.session.userId = newUser.id;
 
@@ -26,7 +26,19 @@ const login = async (request: Request, response: Response) => {
   return response.status(200).json(user);
 };
 
+const logout = (request: Request, response: Response, next: NextFunction) => {
+  request.session.destroy((error) => {
+    if (error) {
+      return next(error);
+    }
+    response.clearCookie(config.SESSION_COOKIE_NAME);
+
+    return response.sendStatus(200);
+  });
+};
+
 export default {
   register,
-  login
+  login,
+  logout
 } as const;
