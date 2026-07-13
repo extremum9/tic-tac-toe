@@ -9,6 +9,12 @@ export abstract class HttpError extends Error {
   }
 }
 
+export class BadRequestHttpError extends HttpError {
+  constructor(message = 'Bad Request') {
+    super(message, 400);
+  }
+}
+
 export class UnauthorizedHttpError extends HttpError {
   constructor(message = 'Unauthorized') {
     super(message, 401);

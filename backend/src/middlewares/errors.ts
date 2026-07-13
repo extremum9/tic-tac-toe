@@ -1,4 +1,4 @@
-import { HttpError, NotFoundHttpError } from '../utilities/http-errors';
+import { BadRequestHttpError, HttpError, NotFoundHttpError } from '../utilities/http-errors';
 
 import type { NextFunction, Request, Response } from 'express';
 
@@ -12,12 +12,19 @@ export const errorHandler = (
   response: Response,
   _next: NextFunction
 ) => {
+  let statusCode = 500;
+  let message = 'Internal Server Error';
+
   if (error instanceof HttpError) {
-    return void response.status(error.statusCode).json({
-      error: error.message,
-      url: request.originalUrl
-    });
+    statusCode = error.statusCode;
+    message = error.message;
+  } else if (error.name === 'ValidationError') {
+    const err = new BadRequestHttpError();
+    statusCode = err.statusCode;
+    message = err.message;
+  } else {
+    console.error(error.stack);
   }
-  console.error(error.stack);
-  response.status(500).json({ error: 'Internal Server Error', url: request.originalUrl });
+
+  response.status(statusCode).json({ error: message, url: request.originalUrl });
 };
