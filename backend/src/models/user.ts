@@ -1,6 +1,6 @@
 import { model, Schema } from 'mongoose';
 
-import { comparePassword, hashPassword } from '../utilities';
+import { comparePassword, hashPassword } from '../utilities/password-hashing';
 
 const userSchema = new Schema(
   {
