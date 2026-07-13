@@ -1,8 +1,10 @@
+import { UnauthorizedHttpError } from '../utilities/http-errors';
+
 import type { NextFunction, Request, Response } from 'express';
 
-export default (request: Request, response: Response, next: NextFunction) => {
+export default (request: Request, _response: Response, next: NextFunction) => {
   if (!request.session.userId) {
-    return response.status(401).json({ error: 'Unauthorized', url: request.originalUrl });
+    throw new UnauthorizedHttpError();
   }
-  return next();
+  next();
 };

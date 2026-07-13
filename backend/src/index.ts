@@ -10,6 +10,7 @@ import { createClient } from 'redis';
 
 import config from './config';
 import userController from './controllers/user';
+import { errorHandler, notFoundErrorHandler } from './middlewares/errors';
 
 const app = express();
 app.use(
@@ -55,9 +56,12 @@ app.post('/api/users', userController.register);
 app.post('/api/users/authenticate', userController.login);
 app.post('/api/users/logout', userController.logout);
 
+app.use(notFoundErrorHandler);
+app.use(errorHandler);
+
 const server = createServer(app);
 
-const main = async () => {
+void (async () => {
   try {
     await redisClient.connect();
     console.log('Connected to Redis');
@@ -72,6 +76,4 @@ const main = async () => {
     console.error('Unexpected error during server bootstrap:', error);
     process.exit(1);
   }
-};
-
-void main();
+})();
