@@ -35,8 +35,17 @@ const logout = (request: Request, response: Response, next: NextFunction) => {
   });
 };
 
+const getUser = async (request: Request, response: Response) => {
+  const user = await User.findById(request.session.userId);
+  if (!user) {
+    throw new UnauthorizedHttpError();
+  }
+  response.status(200).json(user);
+};
+
 export default {
   register,
   login,
-  logout
+  logout,
+  get: getUser
 } as const;

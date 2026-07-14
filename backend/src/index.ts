@@ -11,6 +11,7 @@ import { createClient } from 'redis';
 import config from './config';
 import userController from './controllers/user';
 import { errorHandler, notFoundErrorHandler } from './middlewares/errors';
+import authenticate from './middlewares/authenticate';
 
 const app = express();
 app.use(
@@ -55,6 +56,7 @@ mongoose.set('toJSON', {
 app.post('/api/users', userController.register);
 app.post('/api/users/authenticate', userController.login);
 app.post('/api/users/logout', userController.logout);
+app.post('/api/users/me', authenticate, userController.get);
 
 app.use(notFoundErrorHandler);
 app.use(errorHandler);
