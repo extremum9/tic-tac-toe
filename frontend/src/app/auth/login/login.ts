@@ -1,9 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { FormsModule, NgForm } from '@angular/forms';
 import { MatError, MatFormField, MatInput, MatLabel } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+
+import { AuthService } from '../auth-service';
 
 @Component({
   template: `
@@ -13,7 +15,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
       </mat-card-header>
 
       <mat-card-content>
-        @if (authenticationFailed()) {
+        @if (loginFailed()) {
           <span class="block mb-4 text-red-600 text-sm text-center">
             The email or password is incorrect
           </span>
@@ -26,7 +28,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
               matInput
               type="text"
               name="username"
-              [(ngModel)]="form.username"
+              [(ngModel)]="credentials.username"
               minlength="3"
               required
               #username="ngModel"
@@ -49,7 +51,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
               matInput
               type="password"
               name="password"
-              [(ngModel)]="form.password"
+              [(ngModel)]="credentials.password"
               minlength="8"
               required
               #password="ngModel"
@@ -60,7 +62,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
               <mat-error
                 >Password must be at least
                 <span class="font-medium"
-                  >{{ username.getError('minlength').requiredLength }} characters </span
+                  >{{ password.getError('minlength').requiredLength }} characters </span
                 >long</mat-error
               >
             }
@@ -93,18 +95,29 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
   ]
 })
 export default class Login {
-  protected readonly form = {
+  private readonly authService = inject(AuthService);
+
+  protected readonly credentials = {
     username: signal(''),
     password: signal('')
   };
 
   protected readonly submitted = signal(false);
-  protected readonly authenticationFailed = signal(false);
+  protected readonly loginFailed = signal(false);
 
   protected submit(ngForm: NgForm): void {
     if (ngForm.invalid) {
       return;
     }
     this.submitted.set(true);
+    this.loginFailed.set(false);
+    const { username, password } = this.credentials;
+    this.authService.login({ username: username(), password: password() }).subscribe({
+      next: (user) => console.log('Successfully logged in', user),
+      error: () => {
+        this.submitted.set(false);
+        this.loginFailed.set(true);
+      }
+    });
   }
 }
