@@ -14,7 +14,7 @@ html {
         primary: mat.$magenta-palette,
         tertiary: mat.$violet-palette
       ),
-      typography: Roboto,
+      typography: 'Inter, sans-serif',
       density: 0
     )
   );
@@ -37,4 +37,18 @@ body {
   margin: 0;
   height: 100%;
 }
-/* You can add global styles to this file, and also import other style files */
+
+@utility container {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+mat-form-field {
+  @include mat.theme(
+    (
+      density: -1
+    )
+  );
+  width: 100%;
+}

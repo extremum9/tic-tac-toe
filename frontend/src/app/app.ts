@@ -1,9 +1,13 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'ttt-root',
-  template: `<h1>{{ title() }}</h1>`
+  imports: [RouterOutlet],
+  template: `
+    <main class="py-8">
+      <router-outlet />
+    </main>
+  `
 })
-export class App {
-  protected readonly title = signal('Tic Tac Toe');
-}
+export class App {}
