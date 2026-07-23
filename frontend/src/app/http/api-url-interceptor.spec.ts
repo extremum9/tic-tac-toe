@@ -25,10 +25,10 @@ describe(`${apiUrlInterceptor.name}`, () => {
     return { http, httpTesting, fakeConfig };
   };
 
-  test('should prepend the api url to the request', async () => {
+  test('should prepend api url to request', async () => {
     const { http, httpTesting, fakeConfig } = await setup();
     const fakeUrl = `${fakeConfig.apiUrl}/foo`;
-    http.get('foo').subscribe();
+    http.get('/foo').subscribe();
     const fakeRequest = httpTesting.expectOne(fakeUrl);
 
     expect(fakeRequest.request.url).toBe(fakeUrl);
