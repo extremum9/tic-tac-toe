@@ -18,7 +18,7 @@ describe(`${AuthService.name}`, () => {
     return { httpTesting, authService, fakeCredentials, fakeUser };
   };
 
-  test('should login and store user', async () => {
+  it('should login and store user', async () => {
     const { httpTesting, authService, fakeCredentials, fakeUser } = await setup();
 
     let actualUser: User | undefined;

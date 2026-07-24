@@ -1,4 +1,5 @@
 import { InjectionToken, Provider } from '@angular/core';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 
 type ApiConfig = {
   apiUrl: string;
@@ -12,3 +13,8 @@ export const provideApiConfig = async (): Promise<Provider> => {
 
   return { provide: API_CONFIG, useValue: config };
 };
+
+export const provideDisabledAnimations = (): Provider => ({
+  provide: MATERIAL_ANIMATIONS,
+  useValue: { animationsDisabled: true }
+});

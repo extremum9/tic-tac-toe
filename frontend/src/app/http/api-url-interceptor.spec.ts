@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
-import { API_CONFIG } from '../api.config';
+import { API_CONFIG } from '../providers';
 
 import { apiUrlInterceptor } from './api-url-interceptor';
 
@@ -25,7 +25,7 @@ describe(`${apiUrlInterceptor.name}`, () => {
     return { http, httpTesting, fakeConfig };
   };
 
-  test('should prepend api url to request', async () => {
+  it('should prepend api url to request', async () => {
     const { http, httpTesting, fakeConfig } = await setup();
     const fakeUrl = `${fakeConfig.apiUrl}/foo`;
     http.get('/foo').subscribe();
