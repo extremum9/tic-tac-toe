@@ -4,6 +4,7 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { MatError, MatFormField, MatInput, MatLabel } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { Router } from '@angular/router';
 
 import { AuthService } from '../auth-service';
 
@@ -95,6 +96,7 @@ import { AuthService } from '../auth-service';
   ]
 })
 export default class Login {
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
 
   protected readonly credentials = {
@@ -113,7 +115,7 @@ export default class Login {
     this.loginFailed.set(false);
     const { username, password } = this.credentials;
     this.authService.login({ username: username(), password: password() }).subscribe({
-      next: (user) => console.log('Successfully logged in', user),
+      next: () => this.router.navigateByUrl('/'),
       error: () => {
         this.submitted.set(false);
         this.loginFailed.set(true);

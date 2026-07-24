@@ -2,7 +2,7 @@ import { HttpEvent, HttpHandlerFn, HttpRequest } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { inject } from '@angular/core';
 
-import { API_CONFIG } from '../api.config';
+import { API_CONFIG } from '../providers';
 
 export const apiUrlInterceptor = (
   request: HttpRequest<unknown>,

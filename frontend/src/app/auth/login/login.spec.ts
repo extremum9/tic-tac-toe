@@ -1,0 +1,180 @@
+import { TestBed } from '@angular/core/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatCardHarness } from '@angular/material/card/testing';
+import { MatInputHarness } from '@angular/material/input/testing';
+import { MatButtonHarness } from '@angular/material/button/testing';
+import { MatFormFieldHarness } from '@angular/material/form-field/testing';
+import { MatProgressSpinnerHarness } from '@angular/material/progress-spinner/testing';
+import { Mocked } from 'vitest';
+import { Subject } from 'rxjs';
+import { Router } from '@angular/router';
+import { page } from 'vitest/browser';
+
+import { createFakeCredentials, createFakeUser } from '../../test-data';
+import { provideDisabledAnimations } from '../../providers';
+import { AuthService, User } from '../auth-service';
+
+import Login from './login';
+
+describe(`${Login.name}`, () => {
+  const setup = async () => {
+    const fakeCredentials = createFakeCredentials();
+    const fakeUser = createFakeUser();
+
+    const fakeAuthService: Pick<Mocked<AuthService>, 'login'> = {
+      login: vi.fn().mockName('AuthService.login')
+    };
+    const login$ = new Subject<User>();
+    fakeAuthService.login.mockReturnValue(login$);
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideDisabledAnimations(),
+        {
+          provide: AuthService,
+          useValue: fakeAuthService
+        }
+      ]
+    });
+    const fixture = TestBed.createComponent(Login);
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+
+    const getUsernameFormFieldHarness = () =>
+      loader.getHarness(MatFormFieldHarness.with({ floatingLabelText: 'Username' }));
+    const getUsernameInputHarness = () =>
+      loader.getHarness(MatInputHarness.with({ label: 'Username' }));
+    const getPasswordFormFieldHarness = () =>
+      loader.getHarness(MatFormFieldHarness.with({ floatingLabelText: 'Password' }));
+    const getPasswordInputHarness = () =>
+      loader.getHarness(MatInputHarness.with({ label: 'Password' }));
+    const getSubmitButtonHarness = () =>
+      loader.getHarness(MatButtonHarness.with({ buttonType: 'submit', text: 'Login' }));
+
+    return {
+      fakeCredentials,
+      fakeUser,
+      fakeAuthService,
+      login$,
+      loader,
+      getUsernameFormFieldHarness,
+      getUsernameInputHarness,
+      getPasswordFormFieldHarness,
+      getPasswordInputHarness,
+      getSubmitButtonHarness
+    };
+  };
+
+  it('should display title', async () => {
+    const { loader } = await setup();
+    const title = await (await loader.getHarness(MatCardHarness)).getTitleText();
+
+    expect(title).toBe('Login');
+  });
+
+  it('should display error messages if fields are touched and invalid', async () => {
+    const {
+      getUsernameFormFieldHarness,
+      getUsernameInputHarness,
+      getPasswordFormFieldHarness,
+      getPasswordInputHarness
+    } = await setup();
+
+    const usernameFormFieldHarness = await getUsernameFormFieldHarness();
+    const usernameInputHarness = await getUsernameInputHarness();
+
+    await usernameInputHarness.focus();
+    await usernameInputHarness.blur();
+
+    expect((await usernameFormFieldHarness.getTextErrors())[0]).toContain('Username is required');
+
+    await usernameInputHarness.setValue('ab');
+
+    expect((await usernameFormFieldHarness.getTextErrors())[0]).toContain(
+      'Username must be at least 3 characters long'
+    );
+
+    const passwordFormFieldHarness = await getPasswordFormFieldHarness();
+    const passwordInputHarness = await getPasswordInputHarness();
+
+    await passwordInputHarness.focus();
+    await passwordInputHarness.blur();
+
+    expect((await passwordFormFieldHarness.getTextErrors())[0]).toContain('Password is required');
+
+    await passwordInputHarness.setValue('1234');
+
+    expect((await passwordFormFieldHarness.getTextErrors())[0]).toContain(
+      'Password must be at least 8 characters long'
+    );
+  });
+
+  it('should display error messages on submit if form is invalid', async () => {
+    const {
+      fakeAuthService,
+      getUsernameFormFieldHarness,
+      getPasswordFormFieldHarness,
+      getSubmitButtonHarness
+    } = await setup();
+    await (await getSubmitButtonHarness()).click();
+
+    const usernameFormFieldHarness = await getUsernameFormFieldHarness();
+    expect((await usernameFormFieldHarness.getTextErrors())[0]).toContain('Username is required');
+
+    const passwordFormFieldHarness = await getPasswordFormFieldHarness();
+    expect((await passwordFormFieldHarness.getTextErrors())[0]).toContain('Password is required');
+
+    expect(fakeAuthService.login).not.toHaveBeenCalled();
+  });
+
+  it('should call authService.login and redirect on success', async () => {
+    const {
+      fakeCredentials,
+      fakeAuthService,
+      login$,
+      getUsernameInputHarness,
+      getPasswordInputHarness,
+      getSubmitButtonHarness
+    } = await setup();
+    const navigateByUrlSpy = vi
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true);
+
+    await (await getUsernameInputHarness()).setValue(fakeCredentials.username);
+    await (await getPasswordInputHarness()).setValue(fakeCredentials.password);
+    await (await getSubmitButtonHarness()).click();
+
+    expect(fakeAuthService.login).toHaveBeenCalledWith(fakeCredentials);
+
+    login$.next({} as User);
+
+    expect(navigateByUrlSpy).toHaveBeenCalledWith('/');
+  });
+
+  it('should call authService.login and display message on failure', async () => {
+    const {
+      fakeCredentials,
+      fakeAuthService,
+      login$,
+      getUsernameInputHarness,
+      getPasswordInputHarness,
+      getSubmitButtonHarness
+    } = await setup();
+
+    const errorMessage = page.getByText('The email or password is incorrect');
+    await expect.element(errorMessage).not.toBeInTheDocument();
+
+    await (await getUsernameInputHarness()).setValue(fakeCredentials.username);
+    await (await getPasswordInputHarness()).setValue(fakeCredentials.password);
+
+    const submitButtonHarness = await getSubmitButtonHarness();
+    await submitButtonHarness.click();
+
+    expect(await submitButtonHarness.hasHarness(MatProgressSpinnerHarness)).toBe(true);
+    expect(fakeAuthService.login).toHaveBeenCalledWith(fakeCredentials);
+
+    login$.error(new Error());
+
+    expect(await submitButtonHarness.hasHarness(MatProgressSpinnerHarness)).toBe(false);
+    await expect.element(errorMessage).toBeInTheDocument();
+  });
+});
