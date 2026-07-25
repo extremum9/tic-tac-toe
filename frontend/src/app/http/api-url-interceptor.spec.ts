@@ -8,29 +8,29 @@ import { apiUrlInterceptor } from './api-url-interceptor';
 
 describe(`${apiUrlInterceptor.name}`, () => {
   const setup = async () => {
-    const fakeConfig = { apiUrl: 'https://api.tld' };
+    const mockConfig = { apiUrl: 'https://api.tld' };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([apiUrlInterceptor])),
         provideHttpClientTesting(),
         {
           provide: API_CONFIG,
-          useValue: fakeConfig
+          useValue: mockConfig
         }
       ]
     });
     const http = TestBed.inject(HttpClient);
     const httpTesting = TestBed.inject(HttpTestingController);
 
-    return { http, httpTesting, fakeConfig };
+    return { http, httpTesting, mockConfig };
   };
 
   it('should prepend api url to request', async () => {
-    const { http, httpTesting, fakeConfig } = await setup();
-    const fakeUrl = `${fakeConfig.apiUrl}/foo`;
+    const { http, httpTesting, mockConfig } = await setup();
+    const mockUrl = `${mockConfig.apiUrl}/foo`;
     http.get('/foo').subscribe();
-    const fakeRequest = httpTesting.expectOne(fakeUrl);
+    const mockRequest = httpTesting.expectOne(mockUrl);
 
-    expect(fakeRequest.request.url).toBe(fakeUrl);
+    expect(mockRequest.request.url).toBe(mockUrl);
   });
 });
