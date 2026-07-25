@@ -4,7 +4,7 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { MatError, MatFormField, MatInput, MatLabel } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth-service';
 
@@ -17,12 +17,12 @@ import { AuthService } from '../auth-service';
 
       <mat-card-content>
         @if (loginFailed()) {
-          <span class="block mb-4 text-red-600 text-sm text-center">
+          <span class="block mb-4 text-center text-red-600">
             The email or password is incorrect
           </span>
         }
 
-        <form class="grid gap-y-1.5" (ngSubmit)="submit(ngForm)" #ngForm="ngForm">
+        <form class="grid gap-y-1.5 mb-6" (ngSubmit)="submit(ngForm)" #ngForm="ngForm">
           <mat-form-field>
             <mat-label>Username</mat-label>
             <input
@@ -78,6 +78,11 @@ import { AuthService } from '../auth-service';
             </span>
           </button>
         </form>
+
+        <p class="text-center">
+          Don't have an account?
+          <a class="text-primary hover:underline" routerLink="/register">Register</a>
+        </p>
       </mat-card-content>
     </mat-card>
   `,
@@ -92,7 +97,8 @@ import { AuthService } from '../auth-service';
     MatProgressSpinner,
     MatCardHeader,
     MatCardTitle,
-    MatButton
+    MatButton,
+    RouterLink
   ]
 })
 export default class Login {
