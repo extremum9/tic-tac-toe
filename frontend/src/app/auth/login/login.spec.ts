@@ -7,7 +7,7 @@ import { MatFormFieldHarness } from '@angular/material/form-field/testing';
 import { MatProgressSpinnerHarness } from '@angular/material/progress-spinner/testing';
 import { Mocked } from 'vitest';
 import { Subject } from 'rxjs';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { page } from 'vitest/browser';
 
 import { createMockCredentials, createMockUser } from '../../test-data';
@@ -30,6 +30,7 @@ describe(`${Login.name}`, () => {
     TestBed.configureTestingModule({
       providers: [
         provideDisabledAnimations(),
+        provideRouter([]),
         {
           provide: AuthService,
           useValue: mockAuthService
@@ -124,6 +125,14 @@ describe(`${Login.name}`, () => {
     expect((await passwordFormFieldHarness.getTextErrors())[0]).toContain('Password is required');
 
     expect(mockAuthService.login).not.toHaveBeenCalled();
+  });
+
+  it('should display link to registration page', async () => {
+    await setup();
+
+    const registerLink = page.getByRole('link', { name: 'Register' });
+
+    await expect.element(registerLink).toHaveAttribute('href', '/register');
   });
 
   it('should call authService.login and redirect on success', async () => {

@@ -6,6 +6,10 @@
 @use '@angular/material' as mat;
 @use 'tailwindcss';
 
+@theme {
+  --color-primary: var(--mat-sys-primary);
+}
+
 html {
   height: 100%;
   @include mat.theme(
