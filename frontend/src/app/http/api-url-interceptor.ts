@@ -9,7 +9,7 @@ export const apiUrlInterceptor = (
   next: HttpHandlerFn
 ): Observable<HttpEvent<unknown>> => {
   const config = inject(API_CONFIG);
-  const cloned = request.clone({ url: `${config.apiUrl}${request.url}` });
+  const cloned = request.clone({ url: `${config.apiUrl}${request.url}`, withCredentials: true });
 
   return next(cloned);
 };

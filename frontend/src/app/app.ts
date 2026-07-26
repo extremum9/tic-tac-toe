@@ -1,16 +1,35 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 import { TopBar } from './top-bar/top-bar';
+import { AuthService } from './auth/auth-service';
 
 @Component({
   selector: 'ttt-root',
   template: `
     <ttt-top-bar />
-    <main class="py-8">
-      <router-outlet />
+    <main class="grow py-8">
+      @if (user() === undefined) {
+        <div class="grid place-items-center">
+          <mat-spinner />
+        </div>
+      } @else {
+        <router-outlet />
+      }
     </main>
   `,
-  imports: [RouterOutlet, TopBar]
+  host: {
+    class: 'flex flex-col h-full'
+  },
+  imports: [RouterOutlet, TopBar, MatProgressSpinner]
 })
-export class App {}
+export class App {
+  private readonly authService = inject(AuthService);
+
+  protected readonly user = this.authService.currentUser;
+
+  constructor() {
+    this.authService.getUser().subscribe();
+  }
+}

@@ -56,7 +56,7 @@ mongoose.set('toJSON', {
 app.post('/api/users', userController.register);
 app.post('/api/users/authenticate', userController.login);
 app.post('/api/users/logout', userController.logout);
-app.post('/api/users/me', authenticate, userController.get);
+app.get('/api/users/me', authenticate, userController.get);
 
 app.use(notFoundErrorHandler);
 app.use(errorHandler);
