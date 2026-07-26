@@ -33,4 +33,20 @@ describe(`${AuthService.name}`, () => {
 
     httpTesting.verify();
   });
+
+  it('should register and store user', async () => {
+    const { httpTesting, authService, mockCredentials, mockUser } = await setup();
+
+    let actualUser: User | undefined;
+    authService.register(mockCredentials).subscribe((fetchedUser) => (actualUser = fetchedUser));
+
+    const req = httpTesting.expectOne({ method: 'POST', url: '/users' });
+    expect(req.request.body).toStrictEqual(mockCredentials);
+    req.flush(mockUser);
+
+    expect(actualUser).toBe(mockUser);
+    expect(authService.currentUser()).toStrictEqual(mockUser);
+
+    httpTesting.verify();
+  });
 });
