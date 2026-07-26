@@ -9,6 +9,10 @@ const APP_ROUTES: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./auth/login/login')
+  },
+  {
+    path: 'register',
+    loadComponent: () => import('./auth/register/register')
   }
 ];
 

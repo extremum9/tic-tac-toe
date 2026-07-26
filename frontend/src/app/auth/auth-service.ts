@@ -24,4 +24,8 @@ export class AuthService {
       .post<User>('/users/authenticate', credentials)
       .pipe(tap((user) => this.user.set(user)));
   }
+
+  public register(credentials: Credentials): Observable<User> {
+    return this.http.post<User>('/users', credentials).pipe(tap((user) => this.user.set(user)));
+  }
 }
