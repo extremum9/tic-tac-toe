@@ -28,7 +28,7 @@ import { AuthService } from '../auth/auth-service';
 
         <div class="flex items-center gap-x-4">
           @if (user(); as user) {
-            <span class="text-sm font-medium">{{ user.username }}</span>
+            <span class="text-base">{{ user.username }}</span>
             <button matIconButton type="button" aria-label="Log out">
               <mat-icon>logout</mat-icon>
             </button>
