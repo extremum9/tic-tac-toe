@@ -31,7 +31,7 @@ const logout = (request: Request, response: Response, next: NextFunction) => {
       return next(error);
     }
     response.clearCookie(config.SESSION_COOKIE_NAME);
-    response.sendStatus(200);
+    response.status(200).end();
   });
 };
 
