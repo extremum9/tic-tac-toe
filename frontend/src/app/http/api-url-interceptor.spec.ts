@@ -25,12 +25,13 @@ describe(`${apiUrlInterceptor.name}`, () => {
     return { http, httpTesting, mockConfig };
   };
 
-  it('should prepend api url to request', async () => {
+  it('should prepend api url and attach session cookie to request', async () => {
     const { http, httpTesting, mockConfig } = await setup();
     const mockUrl = `${mockConfig.apiUrl}/foo`;
     http.get('/foo').subscribe();
     const mockRequest = httpTesting.expectOne(mockUrl);
 
     expect(mockRequest.request.url).toBe(mockUrl);
+    expect(mockRequest.request.withCredentials).toBe(true);
   });
 });
