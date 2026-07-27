@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth-service';
 
@@ -29,7 +29,7 @@ import { AuthService } from '../auth/auth-service';
         <div class="flex items-center gap-x-4">
           @if (user(); as user) {
             <span class="text-base">{{ user.username }}</span>
-            <button matIconButton type="button" aria-label="Log out">
+            <button matIconButton type="button" aria-label="Log out" (click)="logout()">
               <mat-icon>logout</mat-icon>
             </button>
           } @else {
@@ -41,7 +41,12 @@ import { AuthService } from '../auth/auth-service';
   `
 })
 export class TopBar {
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
 
   protected readonly user = this.authService.currentUser;
+
+  protected logout(): void {
+    this.authService.logout().subscribe(() => this.router.navigateByUrl('/'));
+  }
 }
