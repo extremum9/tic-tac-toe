@@ -38,4 +38,10 @@ export class AuthService {
       catchError(() => EMPTY)
     );
   }
+
+  public logout(): Observable<string> {
+    return this.http
+      .post<string>('/users/logout', null, { responseType: 'text' })
+      .pipe(tap(() => this.user.set(null)));
+  }
 }
