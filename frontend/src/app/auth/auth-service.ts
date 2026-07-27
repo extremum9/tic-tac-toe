@@ -39,9 +39,7 @@ export class AuthService {
     );
   }
 
-  public logout(): Observable<string> {
-    return this.http
-      .post<string>('/users/logout', null, { responseType: 'text' })
-      .pipe(tap(() => this.user.set(null)));
+  public logout(): Observable<void> {
+    return this.http.post<void>('/users/logout', null).pipe(tap(() => this.user.set(null)));
   }
 }
