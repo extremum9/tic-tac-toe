@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, RouterOutlet } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Mocked } from 'vitest';
 import { of } from 'rxjs';
-import { By } from '@angular/platform-browser';
 import { MatProgressSpinnerHarness } from '@angular/material/progress-spinner/testing';
+import { page } from 'vitest/browser';
 
 import { App } from './app';
 import { AuthService, User } from './auth/auth-service';
 import { createMockUser } from './test-data';
-import { TopBar } from './top-bar/top-bar';
+import { provideDisabledAnimations } from './providers';
 
 describe(`${App.name}`, () => {
   const setup = async () => {
@@ -25,6 +25,7 @@ describe(`${App.name}`, () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideDisabledAnimations(),
         provideRouter([]),
         {
           provide: AuthService,
@@ -35,9 +36,10 @@ describe(`${App.name}`, () => {
     const fixture = TestBed.createComponent(App);
     const loader = TestbedHarnessEnvironment.loader(fixture);
 
+    const getRouterOutlet = () => page.getByCss('router-outlet');
     const hasSpinner = () => loader.hasHarness(MatProgressSpinnerHarness);
 
-    return { mockUser, currentUser, mockAuthService, fixture, hasSpinner };
+    return { mockUser, currentUser, mockAuthService, fixture, getRouterOutlet, hasSpinner };
   };
 
   it('should call authService.getUser on initialization', async () => {
@@ -47,34 +49,34 @@ describe(`${App.name}`, () => {
   });
 
   it('should display top bar and spinner if user is undefined', async () => {
-    const { fixture, hasSpinner } = await setup();
+    const { getRouterOutlet, hasSpinner } = await setup();
 
-    const topBarDebugElement = fixture.debugElement.query(By.directive(TopBar));
-    expect(topBarDebugElement).toBeTruthy();
+    const topbar = page.getByCss('ttt-top-bar');
+    expect(topbar).toBeVisible();
 
     expect(await hasSpinner()).toBe(true);
 
-    const routerOutletDebugElement = fixture.debugElement.query(By.directive(RouterOutlet));
-    expect(routerOutletDebugElement).toBeFalsy();
+    const routerOutlet = getRouterOutlet();
+    expect(routerOutlet).not.toBeInTheDocument();
   });
 
   it('should display router outlet and hide spinner if user is loaded', async () => {
-    const { mockUser, currentUser, fixture, hasSpinner } = await setup();
+    const { mockUser, currentUser, getRouterOutlet, hasSpinner } = await setup();
     currentUser.set(mockUser);
 
     expect(await hasSpinner()).toBe(false);
 
-    const routerOutletDebugElement = fixture.debugElement.query(By.directive(RouterOutlet));
-    expect(routerOutletDebugElement).toBeTruthy();
+    const routerOutlet = getRouterOutlet();
+    expect(routerOutlet).toBeInTheDocument();
   });
 
   it('should display router outlet and hide spinner if user is null', async () => {
-    const { currentUser, fixture, hasSpinner } = await setup();
+    const { currentUser, getRouterOutlet, hasSpinner } = await setup();
     currentUser.set(null);
 
     expect(await hasSpinner()).toBe(false);
 
-    const routerOutletDebugElement = fixture.debugElement.query(By.directive(RouterOutlet));
-    expect(routerOutletDebugElement).toBeTruthy();
+    const routerOutlet = getRouterOutlet();
+    expect(routerOutlet).toBeInTheDocument();
   });
 });
