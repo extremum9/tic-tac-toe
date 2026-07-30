@@ -1,10 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
-import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Mocked } from 'vitest';
 import { of } from 'rxjs';
-import { MatProgressSpinnerHarness } from '@angular/material/progress-spinner/testing';
 import { page } from 'vitest/browser';
 
 import { App } from './app';
@@ -34,12 +32,11 @@ describe(`${App.name}`, () => {
       ]
     });
     const fixture = TestBed.createComponent(App);
-    const loader = TestbedHarnessEnvironment.loader(fixture);
 
     const getRouterOutlet = () => page.getByCss('router-outlet');
-    const hasSpinner = () => loader.hasHarness(MatProgressSpinnerHarness);
+    const getSpinner = () => page.getByCss('mat-spinner');
 
-    return { mockUser, currentUser, mockAuthService, fixture, getRouterOutlet, hasSpinner };
+    return { mockUser, currentUser, mockAuthService, fixture, getRouterOutlet, getSpinner };
   };
 
   it('should call authService.getUser on initialization', async () => {
@@ -49,34 +46,34 @@ describe(`${App.name}`, () => {
   });
 
   it('should display top bar and spinner if user is undefined', async () => {
-    const { getRouterOutlet, hasSpinner } = await setup();
+    const { getRouterOutlet, getSpinner } = await setup();
 
     const topbar = page.getByCss('ttt-top-bar');
-    expect(topbar).toBeVisible();
+    await expect.element(topbar).toBeVisible();
 
-    expect(await hasSpinner()).toBe(true);
+    await expect.element(getSpinner()).toBeVisible();
 
     const routerOutlet = getRouterOutlet();
-    expect(routerOutlet).not.toBeInTheDocument();
+    await expect.element(routerOutlet).not.toBeInTheDocument();
   });
 
   it('should display router outlet and hide spinner if user is loaded', async () => {
-    const { mockUser, currentUser, getRouterOutlet, hasSpinner } = await setup();
+    const { mockUser, currentUser, getRouterOutlet, getSpinner } = await setup();
     currentUser.set(mockUser);
 
-    expect(await hasSpinner()).toBe(false);
+    await expect.element(getSpinner()).not.toBeInTheDocument();
 
     const routerOutlet = getRouterOutlet();
-    expect(routerOutlet).toBeInTheDocument();
+    await expect.element(routerOutlet).toBeInTheDocument();
   });
 
   it('should display router outlet and hide spinner if user is null', async () => {
-    const { currentUser, getRouterOutlet, hasSpinner } = await setup();
+    const { currentUser, getRouterOutlet, getSpinner } = await setup();
     currentUser.set(null);
 
-    expect(await hasSpinner()).toBe(false);
+    await expect.element(getSpinner()).not.toBeInTheDocument();
 
     const routerOutlet = getRouterOutlet();
-    expect(routerOutlet).toBeInTheDocument();
+    await expect.element(routerOutlet).toBeInTheDocument();
   });
 });
