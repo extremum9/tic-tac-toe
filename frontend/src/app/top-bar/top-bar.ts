@@ -20,7 +20,7 @@ import { AuthService } from '../auth/auth-service';
             </li>
             @if (user()) {
               <li>
-                <a routerLink="/rooms" matButton>Rooms</a>
+                <a matButton routerLink="/rooms">Rooms</a>
               </li>
             }
           </ul>
