@@ -31,12 +31,12 @@ describe(`${App.name}`, () => {
         }
       ]
     });
-    const fixture = TestBed.createComponent(App);
+    TestBed.createComponent(App);
 
     const getRouterOutlet = () => page.getByCss('router-outlet');
     const getSpinner = () => page.getByCss('mat-spinner');
 
-    return { mockUser, currentUser, mockAuthService, fixture, getRouterOutlet, getSpinner };
+    return { mockUser, currentUser, mockAuthService, getRouterOutlet, getSpinner };
   };
 
   it('should call authService.getUser on initialization', async () => {
