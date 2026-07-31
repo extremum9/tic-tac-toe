@@ -1,13 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { MatFormFieldHarness } from '@angular/material/form-field/testing';
-import { MatInputHarness } from '@angular/material/input/testing';
-import { MatButtonHarness } from '@angular/material/button/testing';
-import { MatCardHarness } from '@angular/material/card/testing';
-import { MatProgressSpinnerHarness } from '@angular/material/progress-spinner/testing';
-import { Mocked } from 'vitest';
-import { page } from 'vitest/browser';
+import { expect, Mocked } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import { Subject } from 'rxjs';
 
 import { createMockCredentials, createMockUser } from '../../test-data';
@@ -37,102 +31,90 @@ describe(`${Register.name}`, () => {
         }
       ]
     });
-    const fixture = TestBed.createComponent(Register);
-    const loader = TestbedHarnessEnvironment.loader(fixture);
+    TestBed.createComponent(Register);
 
-    const getUsernameFormFieldHarness = () =>
-      loader.getHarness(MatFormFieldHarness.with({ floatingLabelText: 'Username' }));
-    const getUsernameInputHarness = () =>
-      loader.getHarness(MatInputHarness.with({ label: 'Username' }));
-    const getPasswordFormFieldHarness = () =>
-      loader.getHarness(MatFormFieldHarness.with({ floatingLabelText: 'Password' }));
-    const getPasswordInputHarness = () =>
-      loader.getHarness(MatInputHarness.with({ label: 'Password' }));
-    const getSubmitButtonHarness = () =>
-      loader.getHarness(MatButtonHarness.with({ buttonType: 'submit', text: 'Register' }));
+    const getUsernameInput = () => page.getByLabelText('Username');
+    const getPasswordInput = () => page.getByLabelText('Password');
+    const getValidationErrorMessage = () => page.getByCss('mat-error');
+    const getSubmitButton = () => page.getByRole('button', { name: 'Register' });
 
     return {
       mockCredentials,
       mockUser,
       mockAuthService,
       register$,
-      loader,
-      getUsernameFormFieldHarness,
-      getUsernameInputHarness,
-      getPasswordFormFieldHarness,
-      getPasswordInputHarness,
-      getSubmitButtonHarness
+      getUsernameInput,
+      getPasswordInput,
+      getValidationErrorMessage,
+      getSubmitButton
     };
   };
 
   it('should display title', async () => {
-    const { loader } = await setup();
-    const title = await (await loader.getHarness(MatCardHarness)).getTitleText();
+    await setup();
+    const title = page.getByCss('mat-card-title');
 
-    expect(title).toBe('Register');
+    await expect.element(title).toBeVisible();
+    await expect.element(title).toHaveTextContent('Register');
   });
 
-  it('should display error messages if fields are touched and invalid', async () => {
-    const {
-      getUsernameFormFieldHarness,
-      getUsernameInputHarness,
-      getPasswordFormFieldHarness,
-      getPasswordInputHarness
-    } = await setup();
+  it('should display validation error messages if fields are touched and invalid', async () => {
+    const { getUsernameInput, getPasswordInput, getValidationErrorMessage } = await setup();
 
-    const usernameFormFieldHarness = await getUsernameFormFieldHarness();
-    const usernameInputHarness = await getUsernameInputHarness();
+    const usernameInput = getUsernameInput();
+    await expect.element(usernameInput).toBeVisible();
 
-    await usernameInputHarness.focus();
-    await usernameInputHarness.blur();
+    await usernameInput.fill('');
+    await userEvent.tab();
 
-    expect((await usernameFormFieldHarness.getTextErrors())[0]).toContain('Username is required');
+    await expect.element(getValidationErrorMessage()).toHaveTextContent('Username is required');
 
-    await usernameInputHarness.setValue('ab');
+    await usernameInput.fill('ab');
 
-    expect((await usernameFormFieldHarness.getTextErrors())[0]).toContain(
-      'Username must be at least 3 characters long'
-    );
+    await expect
+      .element(getValidationErrorMessage().nth(0))
+      .toHaveTextContent('Username must be at least 3 characters long');
 
-    const passwordFormFieldHarness = await getPasswordFormFieldHarness();
-    const passwordInputHarness = await getPasswordInputHarness();
+    await usernameInput.fill('abc');
 
-    await passwordInputHarness.focus();
-    await passwordInputHarness.blur();
+    const passwordInput = getPasswordInput();
+    await expect.element(passwordInput).toBeVisible();
+    await expect.element(passwordInput).toHaveAttribute('type', 'password');
 
-    expect((await passwordFormFieldHarness.getTextErrors())[0]).toContain('Password is required');
+    await passwordInput.fill('');
+    await userEvent.tab();
 
-    await passwordInputHarness.setValue('1234');
+    await expect.element(getValidationErrorMessage()).toHaveTextContent('Password is required');
 
-    expect((await passwordFormFieldHarness.getTextErrors())[0]).toContain(
-      'Password must be at least 8 characters long'
-    );
+    await passwordInput.fill('1234');
+
+    await expect
+      .element(getValidationErrorMessage())
+      .toHaveTextContent('Password must be at least 8 characters long');
   });
 
-  it('should display error messages on submit if form is invalid', async () => {
-    const {
-      mockAuthService,
-      getUsernameFormFieldHarness,
-      getPasswordFormFieldHarness,
-      getSubmitButtonHarness
-    } = await setup();
-    await (await getSubmitButtonHarness()).click();
+  it('should display validation error messages on submit if form is invalid', async () => {
+    const { mockAuthService, getValidationErrorMessage, getSubmitButton } = await setup();
+    const submitButton = getSubmitButton();
+    await expect.element(submitButton).toBeVisible();
 
-    const usernameFormFieldHarness = await getUsernameFormFieldHarness();
-    expect((await usernameFormFieldHarness.getTextErrors())[0]).toContain('Username is required');
+    await submitButton.click();
 
-    const passwordFormFieldHarness = await getPasswordFormFieldHarness();
-    expect((await passwordFormFieldHarness.getTextErrors())[0]).toContain('Password is required');
-
+    await expect
+      .element(getValidationErrorMessage().nth(0))
+      .toHaveTextContent('Username is required');
+    await expect
+      .element(getValidationErrorMessage().nth(1))
+      .toHaveTextContent('Password is required');
     expect(mockAuthService.register).not.toHaveBeenCalled();
   });
 
   it('should display link to login page', async () => {
     await setup();
+    const loginLink = page.getByRole('link', { name: 'Login' });
 
-    const registerLink = page.getByRole('link', { name: 'Login' });
-
-    await expect.element(registerLink).toHaveAttribute('href', '/login');
+    await expect.element(loginLink).toBeVisible();
+    await expect.element(loginLink).toHaveAttribute('href', '/login');
   });
 
   it('should call authService.register and redirect on success', async () => {
@@ -140,17 +122,17 @@ describe(`${Register.name}`, () => {
       mockCredentials,
       mockAuthService,
       register$,
-      getUsernameInputHarness,
-      getPasswordInputHarness,
-      getSubmitButtonHarness
+      getUsernameInput,
+      getPasswordInput,
+      getSubmitButton
     } = await setup();
     const navigateByUrlSpy = vi
       .spyOn(TestBed.inject(Router), 'navigateByUrl')
       .mockResolvedValue(true);
 
-    await (await getUsernameInputHarness()).setValue(mockCredentials.username);
-    await (await getPasswordInputHarness()).setValue(mockCredentials.password);
-    await (await getSubmitButtonHarness()).click();
+    await getUsernameInput().fill(mockCredentials.username);
+    await getPasswordInput().fill(mockCredentials.password);
+    await getSubmitButton().click();
 
     expect(mockAuthService.register).toHaveBeenCalledWith(mockCredentials);
 
@@ -164,26 +146,26 @@ describe(`${Register.name}`, () => {
       mockCredentials,
       mockAuthService,
       register$,
-      getUsernameInputHarness,
-      getPasswordInputHarness,
-      getSubmitButtonHarness
+      getUsernameInput,
+      getPasswordInput,
+      getSubmitButton
     } = await setup();
 
     const errorMessage = page.getByText('Try again with another username');
     await expect.element(errorMessage).not.toBeInTheDocument();
 
-    await (await getUsernameInputHarness()).setValue(mockCredentials.username);
-    await (await getPasswordInputHarness()).setValue(mockCredentials.password);
+    await getUsernameInput().fill(mockCredentials.username);
+    await getPasswordInput().fill(mockCredentials.password);
 
-    const submitButtonHarness = await getSubmitButtonHarness();
-    await submitButtonHarness.click();
+    const submitButton = getSubmitButton();
+    await submitButton.click();
 
-    expect(await submitButtonHarness.hasHarness(MatProgressSpinnerHarness)).toBe(true);
+    await expect.element(submitButton.getByCss('mat-spinner')).toBeVisible();
     expect(mockAuthService.register).toHaveBeenCalledWith(mockCredentials);
 
     register$.error(new Error());
 
-    expect(await submitButtonHarness.hasHarness(MatProgressSpinnerHarness)).toBe(false);
+    await expect.element(submitButton.getByCss('mat-spinner')).not.toBeInTheDocument();
     await expect.element(errorMessage).toBeInTheDocument();
   });
 });

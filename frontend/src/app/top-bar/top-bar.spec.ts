@@ -32,7 +32,7 @@ describe(`${TopBar.name}`, () => {
         }
       ]
     });
-    const fixture = TestBed.createComponent(TopBar);
+    TestBed.createComponent(TopBar);
 
     const getRoomsLink = () => page.getByRole('link', { name: 'Rooms' });
     const getLogoutButton = () => page.getByRole('button', { name: 'Log out' });
@@ -42,7 +42,6 @@ describe(`${TopBar.name}`, () => {
       mockUser,
       currentUser,
       mockAuthService,
-      fixture,
       getRoomsLink,
       getLogoutButton,
       getLoginLink
