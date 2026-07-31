@@ -1,17 +1,17 @@
 import { InjectionToken, Provider } from '@angular/core';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 
-type ApiConfig = {
+type AppConfig = {
   apiUrl: string;
 };
 
-export const API_CONFIG = new InjectionToken<ApiConfig>('ApiConfig');
+export const APP_CONFIG = new InjectionToken<AppConfig>('APP_CONFIG');
 
-export const provideApiConfig = async (): Promise<Provider> => {
+export const provideAsyncAppConfig = async (): Promise<Provider> => {
   const response = await fetch('/config.json');
   const config = await response.json();
 
-  return { provide: API_CONFIG, useValue: config };
+  return { provide: APP_CONFIG, useValue: config };
 };
 
 export const provideDisabledAnimations = (): Provider => ({
