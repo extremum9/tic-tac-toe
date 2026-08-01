@@ -1,14 +1,18 @@
 import { test as base } from '@playwright/test';
 
-import { LoginPage } from './page-objects';
+import { LoginPage, RegisterPage } from './page-objects';
 
 type Fixtures = {
   loginPage: LoginPage;
+  registerPage: RegisterPage;
 };
 
 export const test = base.extend<Fixtures>({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
+  },
+  registerPage: async ({ page }, use) => {
+    await use(new RegisterPage(page));
   }
 });
 

@@ -8,7 +8,7 @@ export class LoginPage {
   public readonly submitButton: Locator;
   public readonly validationErrorMessage: Locator;
   public readonly errorMessage: Locator;
-  public registerLink: Locator;
+  public readonly registerLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -18,7 +18,7 @@ export class LoginPage {
     this.submitButton = page.getByRole('button', { name: 'Login' });
     this.validationErrorMessage = page.locator('mat-error');
     this.errorMessage = page.getByText('The email or password is incorrect');
-    this.registerLink = page.getByRole('link', { name: 'Register' });
+    this.registerLink = page.locator('main').getByRole('link', { name: 'Register' });
   }
 
   public async goto(): Promise<void> {

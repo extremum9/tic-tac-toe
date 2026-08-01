@@ -17,7 +17,7 @@ import { AuthService } from '../auth-service';
 
       <mat-card-content>
         @if (registrationFailed()) {
-          <span class="block mb-4 text-center text-red-600"> Try again with another username </span>
+          <span class="block mb-4 text-center text-red-600">Try again with another username</span>
         }
 
         <form class="grid gap-y-1.5 mb-6" (ngSubmit)="submit(ngForm)" #ngForm="ngForm">
