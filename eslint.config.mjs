@@ -86,7 +86,7 @@ export default defineConfig([
         {
           devDependencies: [
             '**/*.spec.ts',
-            'frontend/**/*.e2e-spec.ts',
+            'frontend/e2e/**/*.ts',
             'frontend/**/*.config.ts',
             'frontend/src/setup-test.ts'
           ]
