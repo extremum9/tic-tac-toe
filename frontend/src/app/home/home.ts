@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
+
+import { AuthService } from '../auth/auth-service';
 
 @Component({
   template: `
@@ -10,13 +12,19 @@ import { RouterLink } from '@angular/router';
         <p class="mb-6 text-lg text-gray-600 sm:text-xl">
           The classic game. Create a room, invite a friend or join an existing match.
         </p>
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          <a matButton="filled" routerLink="/login">Login</a>
-          <a matButton="tonal" routerLink="/register">Register</a>
-        </div>
+        @if (user()) {
+          <a matButton="filled" routerLink="/rooms">Rooms</a>
+        } @else {
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <a matButton="filled" routerLink="/login">Login</a>
+            <a matButton="tonal" routerLink="/register">Register</a>
+          </div>
+        }
       </div>
     </section>
   `,
   imports: [MatButton, RouterLink]
 })
-export default class Home {}
+export default class Home {
+  protected readonly user = inject(AuthService).currentUser;
+}
