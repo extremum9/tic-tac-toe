@@ -1,11 +1,7 @@
 import { expect, test } from '../fixtures';
+import { mockUser } from '../test-data';
 
 test.describe('Register page', () => {
-  const mockUser = {
-    id: '1',
-    username: 'foo'
-  };
-
   test('should display form and redirect to home on register success', async ({
     page,
     registerPage

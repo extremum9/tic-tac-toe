@@ -8,7 +8,7 @@ import { AuthService } from '../auth/auth-service';
 @Component({
   selector: 'ttt-top-bar',
   template: `
-    <header class="text-[var(--mat-sys-primary)] bg-[var(--mat-sys-primary-container)]">
+    <header class="text-primary bg-[var(--mat-sys-primary-container)]">
       <div
         class="container flex flex-wrap items-center justify-between gap-4 min-h-14 py-1.5 md:min-h-16"
       >
