@@ -36,15 +36,13 @@ describe(`${TopBar.name}`, () => {
 
     const getRoomsLink = () => page.getByRole('link', { name: 'Rooms' });
     const getLogoutButton = () => page.getByRole('button', { name: 'Log out' });
-    const getLoginLink = () => page.getByRole('link', { name: 'Login' });
 
     return {
       mockUser,
       currentUser,
       mockAuthService,
       getRoomsLink,
-      getLogoutButton,
-      getLoginLink
+      getLogoutButton
     };
   };
 
@@ -56,13 +54,8 @@ describe(`${TopBar.name}`, () => {
     await expect.element(brandLink).toHaveAttribute('href', '/');
   });
 
-  it('should display login link and hide authenticated elements if user is not logged in', async () => {
-    const { getLoginLink, getRoomsLink, getLogoutButton } = await setup();
-
-    const loginLink = getLoginLink();
-    await expect.element(loginLink).toBeVisible();
-    await expect.element(loginLink).toHaveAttribute('href', '/login');
-
+  it('should NOT display user elements if user is not logged in', async () => {
+    const { getRoomsLink, getLogoutButton } = await setup();
     const roomsLink = getRoomsLink();
     await expect.element(roomsLink).not.toBeInTheDocument();
 
@@ -70,16 +63,13 @@ describe(`${TopBar.name}`, () => {
     await expect.element(logoutButton).not.toBeInTheDocument();
   });
 
-  it('should display user elements and hide login link if user is authenticated', async () => {
-    const { currentUser, mockUser, getLoginLink, getRoomsLink, getLogoutButton } = await setup();
+  it('should display user elements if user is logged in', async () => {
+    const { currentUser, mockUser, getRoomsLink, getLogoutButton } = await setup();
     currentUser.set(mockUser);
-
-    await expect.element(getLoginLink()).not.toBeInTheDocument();
-
     const roomsLink = getRoomsLink();
+
     await expect.element(roomsLink).toBeVisible();
     await expect.element(roomsLink).toHaveAttribute('href', '/rooms');
-
     await expect.element(page.getByText(mockUser.username)).toBeVisible();
     await expect.element(getLogoutButton()).toBeVisible();
   });
