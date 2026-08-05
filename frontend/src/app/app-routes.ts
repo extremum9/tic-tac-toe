@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
 
+import Home from './home/home';
+
 const APP_ROUTES: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'login'
+    component: Home
   },
   {
     path: 'login',
