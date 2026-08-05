@@ -7,7 +7,6 @@ import { AuthService } from '../auth/auth-service';
 
 @Component({
   selector: 'ttt-top-bar',
-  imports: [MatIcon, MatButton, RouterLink, MatIconButton],
   template: `
     <header class="text-[var(--mat-sys-primary)] bg-[var(--mat-sys-primary-container)]">
       <div
@@ -26,19 +25,18 @@ import { AuthService } from '../auth/auth-service';
           </ul>
         </nav>
 
-        <div class="flex items-center gap-x-4">
-          @if (user(); as user) {
+        @if (user(); as user) {
+          <div class="flex items-center gap-x-4">
             <span class="text-base">{{ user.username }}</span>
             <button matIconButton type="button" aria-label="Log out" (click)="logout()">
               <mat-icon>logout</mat-icon>
             </button>
-          } @else {
-            <a matButton routerLink="/login">Login</a>
-          }
-        </div>
+          </div>
+        }
       </div>
     </header>
-  `
+  `,
+  imports: [MatIcon, MatButton, RouterLink, MatIconButton]
 })
 export class TopBar {
   private readonly router = inject(Router);
