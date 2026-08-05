@@ -18,7 +18,7 @@ export class RegisterPage {
     this.submitButton = page.getByRole('button', { name: 'Register' });
     this.validationErrorMessage = page.locator('mat-error');
     this.errorMessage = page.getByText('Try again with another username');
-    this.loginLink = page.locator('main').getByRole('link', { name: 'Login' });
+    this.loginLink = page.getByRole('link', { name: 'Login' });
   }
 
   public async goto(): Promise<void> {

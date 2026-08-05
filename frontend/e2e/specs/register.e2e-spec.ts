@@ -25,39 +25,35 @@ test.describe('Register page', () => {
 
     await registerPage.usernameInput.fill('');
     await registerPage.usernameInput.blur();
-
     await expect(registerPage.validationErrorMessage).toBeVisible();
     await expect(registerPage.validationErrorMessage).toContainText('Username is required');
 
     await registerPage.usernameInput.fill('fo');
-
     await expect(registerPage.validationErrorMessage).toContainText(
       'Username must be at least 3 characters long'
     );
 
     await registerPage.usernameInput.fill('foo');
-
     await expect(registerPage.validationErrorMessage).not.toBeVisible();
 
     await registerPage.passwordInput.fill('');
     await registerPage.passwordInput.blur();
-
     await expect(registerPage.validationErrorMessage).toBeVisible();
     await expect(registerPage.validationErrorMessage).toContainText('Password is required');
 
     await registerPage.passwordInput.fill('1234');
-
     await expect(registerPage.validationErrorMessage).toContainText(
       'Password must be at least 8 characters long'
     );
 
     await registerPage.passwordInput.fill('12345678');
-
     await expect(registerPage.validationErrorMessage).not.toBeVisible();
 
     const response = page.waitForResponse('**/users');
     await registerPage.submitButton.click();
     await response;
+
+    await expect(page).toHaveURL('/');
   });
 
   test('should display error message on register failure', async ({ page, registerPage }) => {
