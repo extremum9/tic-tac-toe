@@ -4,7 +4,7 @@ import { Subject } from 'rxjs';
 import { provideRouter, Router } from '@angular/router';
 import { page, userEvent } from 'vitest/browser';
 
-import { createMockCredentials, createMockUser } from '../../test-data';
+import { createMockCredentials } from '../../test-data';
 import { provideDisabledAnimations } from '../../providers';
 import { AuthService, User } from '../auth-service';
 
@@ -13,7 +13,6 @@ import Login from './login';
 describe(`${Login.name}`, () => {
   const setup = async () => {
     const mockCredentials = createMockCredentials();
-    const mockUser = createMockUser();
 
     const mockAuthService: Pick<Mocked<AuthService>, 'login'> = {
       login: vi.fn().mockName('AuthService.login')
@@ -40,7 +39,6 @@ describe(`${Login.name}`, () => {
 
     return {
       mockCredentials,
-      mockUser,
       mockAuthService,
       login$,
       getUsernameInput,

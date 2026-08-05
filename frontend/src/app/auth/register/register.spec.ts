@@ -4,7 +4,7 @@ import { expect, Mocked } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Subject } from 'rxjs';
 
-import { createMockCredentials, createMockUser } from '../../test-data';
+import { createMockCredentials } from '../../test-data';
 import { provideDisabledAnimations } from '../../providers';
 import { AuthService, User } from '../auth-service';
 
@@ -13,7 +13,6 @@ import Register from './register';
 describe(`${Register.name}`, () => {
   const setup = async () => {
     const mockCredentials = createMockCredentials();
-    const mockUser = createMockUser();
 
     const mockAuthService: Pick<Mocked<AuthService>, 'register'> = {
       register: vi.fn().mockName('AuthService.register')
@@ -40,7 +39,6 @@ describe(`${Register.name}`, () => {
 
     return {
       mockCredentials,
-      mockUser,
       mockAuthService,
       register$,
       getUsernameInput,
