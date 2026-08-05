@@ -1,11 +1,7 @@
 import { expect, test } from '../fixtures';
+import { mockUser } from '../test-data';
 
 test.describe('Login page', () => {
-  const mockUser = {
-    id: '1',
-    username: 'foo'
-  };
-
   test('should display form and redirect to home on login success', async ({ page, loginPage }) => {
     await page.route('**/users/authenticate', async (route) => {
       await route.fulfill({

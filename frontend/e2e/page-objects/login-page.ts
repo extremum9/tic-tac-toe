@@ -1,5 +1,7 @@
 import { Locator, Page } from '@playwright/test';
 
+import { mockUser } from '../test-data';
+
 export class LoginPage {
   public readonly page: Page;
   public readonly title: Locator;
@@ -26,7 +28,7 @@ export class LoginPage {
   }
 
   public async login(): Promise<void> {
-    await this.usernameInput.fill('foo');
+    await this.usernameInput.fill(mockUser.username);
     await this.passwordInput.fill('12345678');
     await this.submitButton.click();
   }
