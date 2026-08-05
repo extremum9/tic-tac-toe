@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import Home from './home/home';
+import { authGuard } from './auth/auth-guard';
 
 const APP_ROUTES: Routes = [
   {
@@ -10,11 +11,13 @@ const APP_ROUTES: Routes = [
   },
   {
     path: 'login',
-    loadComponent: () => import('./auth/login/login')
+    loadComponent: () => import('./auth/login/login'),
+    canActivate: [authGuard({ loggedIn: false, otherwise: '/' })]
   },
   {
     path: 'register',
-    loadComponent: () => import('./auth/register/register')
+    loadComponent: () => import('./auth/register/register'),
+    canActivate: [authGuard({ loggedIn: false, otherwise: '/' })]
   }
 ];
 
