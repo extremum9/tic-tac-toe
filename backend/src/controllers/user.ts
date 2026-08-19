@@ -5,14 +5,17 @@ import { ConflictHttpError, UnauthorizedHttpError } from '../utilities/http-erro
 import type { NextFunction, Request, Response } from 'express';
 
 const register = async (request: Request, response: Response) => {
-  const { username, password } = request.body;
-  const exists = await User.exists({ username });
-  if (exists) {
-    throw new ConflictHttpError();
+  try {
+    const { username, password } = request.body;
+    const newUser = await User.create({ username, password });
+    request.session.userId = newUser.id;
+    response.status(201).json(newUser);
+  } catch (error) {
+    if (error.code === 11000) {
+      throw new ConflictHttpError();
+    }
+    throw error;
   }
-  const newUser = await User.create({ username, password });
-  request.session.userId = newUser.id;
-  response.status(201).json(newUser);
 };
 
 const login = async (request: Request, response: Response) => {
