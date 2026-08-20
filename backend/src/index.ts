@@ -7,16 +7,26 @@ import express, { json, urlencoded } from 'express';
 import session from 'express-session';
 import { RedisStore } from 'connect-redis';
 import { createClient } from 'redis';
+import { Server } from 'socket.io';
 
 import config from './config';
 import userController from './controllers/user';
 import { errorHandler, notFoundErrorHandler } from './middlewares/errors';
 import authenticate from './middlewares/authenticate';
+import roomSocket from './sockets/room';
+import { roomStore } from './room-store';
 
 const app = express();
+const server = createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: config.CORS_ORIGIN
+  }
+});
+
 app.use(
   cors({
-    origin: process.env['CORS_ORIGIN'],
+    origin: config.CORS_ORIGIN,
     credentials: true
   })
 );
@@ -61,7 +71,11 @@ app.get('/api/users/me', authenticate, userController.get);
 app.use(notFoundErrorHandler);
 app.use(errorHandler);
 
-const server = createServer(app);
+io.on('connection', (socket) => {
+  socket.emit('lobby:list', roomStore.listPublic());
+
+  socket.on('room:create', roomSocket.create(socket));
+});
 
 void (async () => {
   try {
