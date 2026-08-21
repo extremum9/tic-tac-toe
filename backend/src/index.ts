@@ -15,7 +15,6 @@ import { errorHandler, notFoundErrorHandler } from './middlewares/errors';
 import authenticate from './middlewares/authenticate';
 import roomSocket from './sockets/room';
 import { roomStore } from './room-store';
-import { User } from './models/user';
 
 const app = express();
 const server = createServer(app);
@@ -75,16 +74,10 @@ app.use(errorHandler);
 
 io.engine.use(sessionMiddleware);
 io.use(async (socket: Socket, next) => {
-  const userId = socket.request.session.userId;
-  if (!userId) {
+  const user = socket.request.session.user;
+  if (!user) {
     return next(new Error('User not authenticated'));
   }
-
-  const user = await User.findById(userId);
-  if (!user) {
-    return next(new Error('User not found'));
-  }
-
   socket.user = user;
   next();
 }).on('connection', (socket) => {
