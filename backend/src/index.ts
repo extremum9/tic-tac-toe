@@ -90,7 +90,8 @@ io.use(async (socket: Socket, next) => {
 }).on('connection', (socket) => {
   socket.emit('lobby:room-list', roomStore.listPublic());
 
-  socket.on('room:create', roomSocket.create(socket));
+  socket.on('room:create', roomSocket.create({ socket }));
+  socket.on('room:join', roomSocket.join({ io, socket }));
 });
 
 void (async () => {

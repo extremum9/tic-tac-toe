@@ -5,4 +5,4 @@ export type SocketResponse<T> =
       status: 'success';
       data: T;
     }
-  | { status: 'error'; error: Joi.ValidationError };
+  | { status: 'error'; error: string | Joi.ValidationError };
