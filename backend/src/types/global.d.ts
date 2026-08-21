@@ -6,3 +6,15 @@ declare module 'express-session' {
     userId: string;
   }
 }
+
+declare module 'socket.io' {
+  interface Socket {
+    user: { id: string; username: string };
+  }
+}
+
+declare module 'http' {
+  interface IncomingMessage {
+    session: SessionData;
+  }
+}
