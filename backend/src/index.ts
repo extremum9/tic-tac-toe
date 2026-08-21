@@ -72,7 +72,7 @@ app.use(notFoundErrorHandler);
 app.use(errorHandler);
 
 io.on('connection', (socket) => {
-  socket.emit('lobby:list', roomStore.listPublic());
+  socket.emit('lobby:room-list', roomStore.listPublic());
 
   socket.on('room:create', roomSocket.create(socket));
 });
