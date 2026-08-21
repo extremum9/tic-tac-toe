@@ -8,7 +8,7 @@ const register = async (request: Request, response: Response) => {
   try {
     const { username, password } = request.body;
     const newUser = await User.create({ username, password });
-    request.session.userId = newUser.id;
+    request.session.user = newUser;
     response.status(201).json(newUser);
   } catch (error) {
     if (error.code === 11000) {
@@ -24,12 +24,12 @@ const login = async (request: Request, response: Response) => {
   if (!user || !(await user.verifyPassword(password))) {
     throw new UnauthorizedHttpError();
   }
-  request.session.userId = user.id;
+  request.session.user = user;
   response.status(200).json(user);
 };
 
 const logout = (request: Request, response: Response, next: NextFunction) => {
-  request.session.destroy((error) => {
+  request.session.destroy((error: unknown) => {
     if (error) {
       return next(error);
     }
@@ -39,7 +39,7 @@ const logout = (request: Request, response: Response, next: NextFunction) => {
 };
 
 const getUser = async (request: Request, response: Response) => {
-  const user = await User.findById(request.session.userId);
+  const user = await User.findById(request.session.user.id);
   if (!user) {
     throw new UnauthorizedHttpError();
   }
