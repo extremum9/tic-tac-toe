@@ -8,6 +8,7 @@ export type Room = {
   name: string;
   isPrivate: boolean;
   players: string[];
+  status: 'waiting' | 'playing';
   host: Host;
 };
 
@@ -19,7 +20,8 @@ class RoomStore {
       id: crypto.randomUUID(),
       name,
       isPrivate,
-      players: [],
+      players: [host.id],
+      status: 'waiting',
       host
     };
     this.rooms.set(room.id, room);
@@ -28,7 +30,13 @@ class RoomStore {
   }
 
   public listPublic(): Room[] {
-    return Array.from(this.rooms.values()).filter((room) => !room.isPrivate);
+    return Array.from(this.rooms.values()).filter(
+      (room) => !room.isPrivate && room.status === 'waiting'
+    );
+  }
+
+  public get(id: string): Room | undefined {
+    return this.rooms.get(id);
   }
 }
 
