@@ -24,7 +24,19 @@ const cancelMatch = ({ socket }: { socket: Socket }) => {
   };
 };
 
+const leaveMatch = ({ io, socket }: { io: Server; socket: Socket }) => {
+  return async () => {
+    const match = await matchStore.getByUserId(socket.user.id);
+    if (match) {
+      io.to(match.id).emit('match:closed');
+      io.socketsLeave(match.id);
+      await matchStore.delete(match);
+    }
+  };
+};
+
 export default {
   search: searchMatch,
-  cancel: cancelMatch
+  cancel: cancelMatch,
+  leave: leaveMatch
 };
