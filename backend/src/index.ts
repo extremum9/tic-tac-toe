@@ -78,6 +78,7 @@ io.use(async (socket: Socket, next) => {
   next();
 }).on('connection', (socket) => {
   socket.on('match:search', matchSocket.search({ io, socket }));
+  socket.on('match:cancel', matchSocket.cancel({ socket }));
 });
 
 void (async () => {

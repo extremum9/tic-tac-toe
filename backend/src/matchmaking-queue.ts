@@ -3,7 +3,7 @@ import type { Player } from './match-store';
 export type MatchmakingQueueItem = Player & { socketId: string };
 
 class MatchmakingQueue {
-  private readonly queue: MatchmakingQueueItem[] = [];
+  private queue: MatchmakingQueueItem[] = [];
 
   public enqueue(item: MatchmakingQueueItem): void {
     if (!this.queue.some((item) => item.id === item.id)) {
@@ -13,6 +13,10 @@ class MatchmakingQueue {
 
   public dequeue(): MatchmakingQueueItem | null {
     return this.empty() ? null : this.queue.shift()!;
+  }
+
+  public remove(id: string): void {
+    this.queue = this.queue.filter((item) => item.id !== id);
   }
 
   public size(): number {
