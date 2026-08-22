@@ -6,15 +6,14 @@ import cors from 'cors';
 import express, { json, urlencoded } from 'express';
 import session from 'express-session';
 import { RedisStore } from 'connect-redis';
-import { createClient } from 'redis';
 import { Server, type Socket } from 'socket.io';
 
 import config from './config';
 import userController from './controllers/user';
 import { errorHandler, notFoundErrorHandler } from './middlewares/errors';
 import authenticate from './middlewares/authenticate';
-import roomSocket from './sockets/room';
-import { roomStore } from './room-store';
+import redisClient from './redis-client';
+import matchSocket from './sockets/match';
 
 const app = express();
 const server = createServer(app);
@@ -33,9 +32,6 @@ app.use(
 );
 app.use(json());
 app.use(urlencoded({ extended: true }));
-
-const redisClient = createClient({ url: config.REDIS_URL! });
-redisClient.on('error', (error) => console.error('Redis Client Error', error));
 
 const sessionMiddleware = session({
   store: new RedisStore({ client: redisClient }),
@@ -81,10 +77,7 @@ io.use(async (socket: Socket, next) => {
   socket.user = user;
   next();
 }).on('connection', (socket) => {
-  socket.emit('lobby:room-list', roomStore.listPublic());
-
-  socket.on('room:create', roomSocket.create({ socket }));
-  socket.on('room:join', roomSocket.join({ io, socket }));
+  socket.on('match:search', matchSocket.search({ io, socket }));
 });
 
 void (async () => {
