@@ -18,6 +18,13 @@ const searchMatch = ({ io, socket }: { io: Server; socket: Socket }) => {
   };
 };
 
+const cancelMatch = ({ socket }: { socket: Socket }) => {
+  return async () => {
+    matchmakingQueue.remove(socket.user.id);
+  };
+};
+
 export default {
-  search: searchMatch
+  search: searchMatch,
+  cancel: cancelMatch
 };
