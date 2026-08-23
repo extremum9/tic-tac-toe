@@ -1,23 +1,42 @@
 import redisClient from './redis-client';
 
-export type Player = {
-  id: string;
-  username: string;
+import type { User } from './types/user';
+
+type Mark = 'X' | 'O';
+
+export type Player = User & {
+  mark: Mark;
+};
+
+export type Round = {
+  number: number;
+  board: (Mark | undefined)[];
+  currentPlayerId: string;
 };
 
 export type Match = {
   id: string;
   players: Player[];
+  round: Round;
 };
 
-const createMatch = async (playerA: Player, playerB: Player): Promise<Match> => {
+const createMatch = async (userA: User, userB: User): Promise<Match> => {
   const id = crypto.randomUUID();
-  const newMatch: Match = { id, players: [playerA, playerB] };
-  await redisClient.set(`match:${id}`, JSON.stringify(newMatch));
+  const playerATurn = Math.random() >= 0.5;
+  const playerA: Player = { ...userA, mark: playerATurn ? 'X' : 'O' };
+  const playerB: Player = { ...userB, mark: playerATurn ? 'O' : 'X' };
+  const round: Round = {
+    number: 1,
+    board: Array(9).fill(undefined),
+    currentPlayerId: playerATurn ? playerA.id : playerB.id
+  };
+  const match: Match = { id, players: [playerA, playerB], round };
+
+  await redisClient.set(`match:${id}`, JSON.stringify(match));
   await redisClient.set(`user_match:${playerA.id}`, id);
   await redisClient.set(`user_match:${playerB.id}`, id);
 
-  return newMatch;
+  return match;
 };
 
 const getMatch = async (id: string): Promise<Match | null> => {

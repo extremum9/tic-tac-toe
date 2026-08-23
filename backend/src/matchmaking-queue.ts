@@ -1,12 +1,12 @@
-import type { Player } from './match-store';
+import type { User } from './types/user';
 
-export type MatchmakingQueueItem = Player & { socketId: string };
+export type MatchmakingQueueItem = User & { socketId: string };
 
 class MatchmakingQueue {
   private queue: MatchmakingQueueItem[] = [];
 
   public enqueue(item: MatchmakingQueueItem): void {
-    if (!this.queue.some((item) => item.id === item.id)) {
+    if (!this.queue.some((currentItem) => currentItem.id === item.id)) {
       this.queue.push(item);
     }
   }
