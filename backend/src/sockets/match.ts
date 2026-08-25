@@ -1,7 +1,50 @@
 import { matchmakingQueue } from '../matchmaking-queue';
-import matchStore from '../match-store';
+import matchStore, { type Match } from '../match-store';
 
 import type { Server, Socket } from 'socket.io';
+
+let rematchTimer: NodeJS.Timeout | null = null;
+let turnTimer: NodeJS.Timeout | null = null;
+
+const startRematchTimer = ({ io, match }: { io: Server; match: Match }) => {
+  if (rematchTimer) {
+    clearTimeout(rematchTimer);
+  }
+  rematchTimer = setTimeout(async () => {
+    io.to(match.id).emit('match:closed');
+    io.socketsLeave(match.id);
+    await matchStore.delete(match);
+  }, 10_000);
+};
+
+const clearRematchTimer = () => {
+  if (rematchTimer) {
+    clearTimeout(rematchTimer);
+    rematchTimer = null;
+  }
+};
+
+const startTurnTimer = ({ io, match }: { io: Server; match: Match }) => {
+  if (turnTimer) {
+    clearTimeout(turnTimer);
+  }
+  turnTimer = setTimeout(async () => {
+    match.round.status = 'finished';
+    const opponent = match.players.find((player) => player.id !== match.round.currentPlayerId)!;
+    match.round.winnerId = opponent.id;
+    await matchStore.update(match);
+    io.to(match.id).emit('match:game_over', match);
+    startRematchTimer({ io, match });
+  }, 30_000);
+};
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const clearTurnTimer = () => {
+  if (turnTimer) {
+    clearTimeout(turnTimer);
+    turnTimer = null;
+  }
+};
 
 const searchMatch = ({ io, socket }: { io: Server; socket: Socket }) => {
   return async () => {
@@ -22,6 +65,7 @@ const searchMatch = ({ io, socket }: { io: Server; socket: Socket }) => {
       const newMatch = await matchStore.create(userA, userB);
       io.in([userA.socketId, userB.socketId]).socketsJoin(newMatch.id);
       io.to(newMatch.id).emit('match:found', newMatch);
+      startTurnTimer({ io, match: newMatch });
     }
   };
 };
@@ -36,6 +80,7 @@ const leaveMatch = ({ io, socket }: { io: Server; socket: Socket }) => {
   return async () => {
     const match = await matchStore.getByUserId(socket.user.id);
     if (match) {
+      clearRematchTimer();
       io.to(match.id).emit('match:closed');
       io.socketsLeave(match.id);
       await matchStore.delete(match);

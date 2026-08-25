@@ -12,6 +12,9 @@ export type Round = {
   number: number;
   board: (Mark | undefined)[];
   currentPlayerId: string;
+  status: 'playing' | 'finished';
+  winnerId: string | null;
+  draw: boolean;
 };
 
 export type Match = {
@@ -20,6 +23,8 @@ export type Match = {
   round: Round;
 };
 
+const BOARD_SIZE = 9;
+
 const createMatch = async (userA: User, userB: User): Promise<Match> => {
   const id = crypto.randomUUID();
   const playerATurn = Math.random() >= 0.5;
@@ -27,8 +32,11 @@ const createMatch = async (userA: User, userB: User): Promise<Match> => {
   const playerB: Player = { ...userB, mark: playerATurn ? 'O' : 'X' };
   const round: Round = {
     number: 1,
-    board: Array(9).fill(undefined),
-    currentPlayerId: playerATurn ? playerA.id : playerB.id
+    board: Array(BOARD_SIZE).fill(undefined),
+    currentPlayerId: playerATurn ? playerA.id : playerB.id,
+    winnerId: null,
+    status: 'playing',
+    draw: false
   };
   const match: Match = { id, players: [playerA, playerB], round };
 
@@ -51,6 +59,10 @@ const getMatchByUserId = async (userId: string): Promise<Match | null> => {
   return matchId ? getMatch(matchId) : null;
 };
 
+const updateMatch = async (match: Match): Promise<void> => {
+  await redisClient.set(`match:${match.id}`, JSON.stringify(match));
+};
+
 const deleteMatch = async (match: Match): Promise<void> => {
   await redisClient.del(`match:${match.id}`);
   await redisClient.del(`user_match:${match.players[0]?.id}`);
@@ -60,5 +72,6 @@ const deleteMatch = async (match: Match): Promise<void> => {
 export default {
   create: createMatch,
   getByUserId: getMatchByUserId,
+  update: updateMatch,
   delete: deleteMatch
 };
