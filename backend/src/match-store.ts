@@ -10,18 +10,23 @@ export type Player = User & {
 
 export type Round = {
   number: number;
-  board: (Mark | undefined)[];
+  board: (Mark | null)[];
   currentPlayerId: string;
   status: 'playing' | 'finished';
   winnerId: string | null;
   draw: boolean;
+  turnExpiresAt: number | null;
 };
 
 export type Match = {
   id: string;
   players: Player[];
   round: Round;
+  rematchExpiresAt: number | null;
 };
+
+export const TURN_DURATION_MS = 30_000;
+export const REMATCH_DURATION_MS = 10_000;
 
 const BOARD_SIZE = 9;
 
@@ -32,13 +37,14 @@ const createMatch = async (userA: User, userB: User): Promise<Match> => {
   const playerB: Player = { ...userB, mark: playerATurn ? 'O' : 'X' };
   const round: Round = {
     number: 1,
-    board: Array(BOARD_SIZE).fill(undefined),
+    board: Array(BOARD_SIZE).fill(null),
     currentPlayerId: playerATurn ? playerA.id : playerB.id,
     winnerId: null,
     status: 'playing',
-    draw: false
+    draw: false,
+    turnExpiresAt: Date.now() + TURN_DURATION_MS
   };
-  const match: Match = { id, players: [playerA, playerB], round };
+  const match: Match = { id, players: [playerA, playerB], round, rematchExpiresAt: null };
 
   await redisClient.set(`match:${id}`, JSON.stringify(match));
   await redisClient.set(`user_match:${playerA.id}`, id);
