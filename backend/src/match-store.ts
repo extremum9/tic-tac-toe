@@ -2,15 +2,17 @@ import redisClient from './redis-client';
 
 import type { User } from './types/user';
 
-type Mark = 'X' | 'O';
+export type Mark = 'X' | 'O';
 
 export type Player = User & {
   mark: Mark;
 };
 
+export type Board = (Mark | null)[];
+
 export type Round = {
   number: number;
-  board: (Mark | null)[];
+  board: Board;
   currentPlayerId: string;
   status: 'playing' | 'finished';
   winnerId: string | null;
