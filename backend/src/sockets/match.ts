@@ -66,7 +66,6 @@ const startTurnTimer = ({ io, match }: { io: Server; match: Match }) => {
   }, TURN_DURATION_MS);
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const clearTurnTimer = () => {
   if (turnTimer) {
     clearTimeout(turnTimer);
@@ -147,10 +146,24 @@ const cancelMatch = ({ socket }: { socket: Socket }) => {
 
 const leaveMatch = ({ io, socket }: { io: Server; socket: Socket }) => {
   return async () => {
-    const match = await matchStore.getByUserId(socket.user.id);
-    if (match) {
+    const user = socket.user;
+    const match = await matchStore.getByUserId(user.id);
+    if (match && match.round.status === 'finished') {
       clearRematchTimer();
-      io.to(match.id).emit('match:closed');
+      socket.to(match.id).emit('match:closed', { leftBy: user.username });
+      io.socketsLeave(match.id);
+      await matchStore.delete(match);
+    }
+  };
+};
+
+const abortMatch = ({ io, socket }: { io: Server; socket: Socket }) => {
+  return async () => {
+    const user = socket.user;
+    const match = await matchStore.getByUserId(user.id);
+    if (match && match.round.status === 'playing') {
+      clearTurnTimer();
+      socket.to(match.id).emit('match:aborted', { abortedBy: user.username });
       io.socketsLeave(match.id);
       await matchStore.delete(match);
     }
@@ -161,5 +174,6 @@ export default {
   search: searchMatch,
   move,
   cancel: cancelMatch,
-  leave: leaveMatch
+  leave: leaveMatch,
+  abort: abortMatch
 };

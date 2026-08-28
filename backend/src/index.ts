@@ -81,6 +81,7 @@ io.use(async (socket: Socket, next) => {
   socket.on('match:move', matchSocket.move({ io, socket }));
   socket.on('match:cancel', matchSocket.cancel({ socket }));
   socket.on('match:leave', matchSocket.leave({ io, socket }));
+  socket.on('match:abort', matchSocket.abort({ io, socket }));
 });
 
 void (async () => {
