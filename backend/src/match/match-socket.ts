@@ -1,8 +1,7 @@
 import { matchmakingQueue } from './matchmaking-queue';
 import matchStore from './match-store';
 import {
-  clearRematchTimer,
-  clearTurnTimer,
+  clearTimer,
   getRematchExpiration,
   getTurnExpiration,
   startRematchTimer,
@@ -42,7 +41,7 @@ const move = ({ io, socket }: { io: Server; socket: Socket }) => {
     const match = await matchStore.getByUserId(user.id);
     if (
       !match ||
-      !match.round.board[cellIndex] ||
+      match.round.board[cellIndex] !== null ||
       match.round.status !== 'playing' ||
       match.round.currentPlayerId !== user.id
     ) {
@@ -88,7 +87,7 @@ const leaveMatch = ({ io, socket }: { io: Server; socket: Socket }) => {
     const user = socket.user;
     const match = await matchStore.getByUserId(user.id);
     if (match && match.round.status === 'finished') {
-      clearRematchTimer();
+      clearTimer(match.id);
       socket.to(match.id).emit('match:closed', { leftBy: user.username });
       io.socketsLeave(match.id);
       await matchStore.delete(match);
@@ -101,7 +100,7 @@ const abortMatch = ({ io, socket }: { io: Server; socket: Socket }) => {
     const user = socket.user;
     const match = await matchStore.getByUserId(user.id);
     if (match && match.round.status === 'playing') {
-      clearTurnTimer();
+      clearTimer(match.id);
       socket.to(match.id).emit('match:aborted', { abortedBy: user.username });
       io.socketsLeave(match.id);
       await matchStore.delete(match);
