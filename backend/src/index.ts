@@ -77,11 +77,13 @@ io.use(async (socket: Socket, next) => {
   socket.user = user;
   next();
 }).on('connection', (socket) => {
-  socket.on('match:search', matchSocket.search({ io, socket }));
-  socket.on('match:move', matchSocket.move({ io, socket }));
-  socket.on('match:cancel', matchSocket.cancel({ socket }));
-  socket.on('match:leave', matchSocket.leave({ io, socket }));
-  socket.on('match:abort', matchSocket.abort({ io, socket }));
+  const user = socket.user;
+  socket.on('match:search', matchSocket.search({ io, socket, user }));
+  socket.on('match:move', matchSocket.move({ io, user }));
+  socket.on('match:rematch', matchSocket.rematch({ io, socket, user }));
+  socket.on('match:cancel', matchSocket.cancel({ user }));
+  socket.on('match:leave', matchSocket.leave({ io, socket, user }));
+  socket.on('match:abort', matchSocket.abort({ io, socket, user }));
 });
 
 void (async () => {
