@@ -1,6 +1,8 @@
-import redisClient from './redis-client';
+import redisClient from '../redis-client';
 
-import type { User } from './types/user';
+import { getTurnExpiration } from './timers';
+
+import type { User } from '../user/user-model';
 
 export type Mark = 'X' | 'O';
 
@@ -27,9 +29,6 @@ export type Match = {
   rematchExpiresAt: number | null;
 };
 
-export const TURN_DURATION_MS = 30_000;
-export const REMATCH_DURATION_MS = 10_000;
-
 const BOARD_SIZE = 9;
 
 const createMatch = async (userA: User, userB: User): Promise<Match> => {
@@ -44,7 +43,7 @@ const createMatch = async (userA: User, userB: User): Promise<Match> => {
     winnerId: null,
     status: 'playing',
     draw: false,
-    turnExpiresAt: Date.now() + TURN_DURATION_MS
+    turnExpiresAt: getTurnExpiration()
   };
   const match: Match = { id, players: [playerA, playerB], round, rematchExpiresAt: null };
 

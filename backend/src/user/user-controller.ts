@@ -1,6 +1,7 @@
-import { User } from '../models/user';
 import config from '../config';
 import { ConflictHttpError, UnauthorizedHttpError } from '../utilities/http-errors';
+
+import { User } from './user-model';
 
 import type { NextFunction, Request, Response } from 'express';
 

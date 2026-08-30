@@ -1,4 +1,4 @@
-import { BadRequestHttpError, HttpError, NotFoundHttpError } from '../utilities/http-errors';
+import { BadRequestHttpError, HttpError, NotFoundHttpError } from './utilities/http-errors';
 
 import type { NextFunction, Request, Response } from 'express';
 

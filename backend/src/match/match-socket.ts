@@ -1,77 +1,16 @@
-import { matchmakingQueue } from '../matchmaking-queue';
-import matchStore, {
-  type Board,
-  type Mark,
-  type Match,
-  REMATCH_DURATION_MS,
-  TURN_DURATION_MS
-} from '../match-store';
+import { matchmakingQueue } from './matchmaking-queue';
+import matchStore from './match-store';
+import {
+  clearRematchTimer,
+  clearTurnTimer,
+  getRematchExpiration,
+  getTurnExpiration,
+  startRematchTimer,
+  startTurnTimer
+} from './timers';
+import { checkWinner } from './game';
 
 import type { Server, Socket } from 'socket.io';
-
-const WINNING_COMBINATIONS = [
-  [0, 1, 2],
-  [3, 4, 5],
-  [6, 7, 8],
-  [0, 3, 6],
-  [1, 4, 7],
-  [2, 5, 8],
-  [0, 4, 8],
-  [2, 4, 6]
-] as const;
-
-let rematchTimer: NodeJS.Timeout | null = null;
-let turnTimer: NodeJS.Timeout | null = null;
-
-const checkWinner = (board: Board): Mark | null => {
-  for (const { 0: a, 1: b, 2: c } of WINNING_COMBINATIONS) {
-    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
-      return board[a];
-    }
-  }
-  return null;
-};
-
-const startRematchTimer = ({ io, match }: { io: Server; match: Match }) => {
-  if (rematchTimer) {
-    clearTimeout(rematchTimer);
-  }
-  rematchTimer = setTimeout(async () => {
-    io.to(match.id).emit('match:closed');
-    io.socketsLeave(match.id);
-    await matchStore.delete(match);
-  }, REMATCH_DURATION_MS);
-};
-
-const clearRematchTimer = () => {
-  if (rematchTimer) {
-    clearTimeout(rematchTimer);
-    rematchTimer = null;
-  }
-};
-
-const startTurnTimer = ({ io, match }: { io: Server; match: Match }) => {
-  if (turnTimer) {
-    clearTimeout(turnTimer);
-  }
-  turnTimer = setTimeout(async () => {
-    match.round.status = 'finished';
-    match.round.turnExpiresAt = null;
-    const opponent = match.players.find((player) => player.id !== match.round.currentPlayerId)!;
-    match.round.winnerId = opponent.id;
-    match.rematchExpiresAt = Date.now() + REMATCH_DURATION_MS;
-    await matchStore.update(match);
-    io.to(match.id).emit('match:game_over', match);
-    startRematchTimer({ io, match });
-  }, TURN_DURATION_MS);
-};
-
-const clearTurnTimer = () => {
-  if (turnTimer) {
-    clearTimeout(turnTimer);
-    turnTimer = null;
-  }
-};
 
 const searchMatch = ({ io, socket }: { io: Server; socket: Socket }) => {
   return async () => {
@@ -118,7 +57,7 @@ const move = ({ io, socket }: { io: Server; socket: Socket }) => {
     if (winnerMark || draw) {
       match.round.status = 'finished';
       match.round.turnExpiresAt = null;
-      match.rematchExpiresAt = Date.now() * REMATCH_DURATION_MS;
+      match.rematchExpiresAt = getRematchExpiration();
       if (draw) {
         match.round.draw = true;
       } else {
@@ -130,7 +69,7 @@ const move = ({ io, socket }: { io: Server; socket: Socket }) => {
     } else {
       const opponent = match.players.find((player) => player.id !== user.id)!;
       match.round.currentPlayerId = opponent.id;
-      match.round.turnExpiresAt = Date.now() * TURN_DURATION_MS;
+      match.round.turnExpiresAt = getTurnExpiration();
       await matchStore.update(match);
       io.to(match.id).emit('match:updated', match);
       startTurnTimer({ io, match });
