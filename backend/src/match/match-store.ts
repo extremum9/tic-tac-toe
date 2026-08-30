@@ -26,6 +26,7 @@ export type Match = {
   id: string;
   players: Player[];
   round: Round;
+  rematchRequests: string[];
   rematchExpiresAt: number | null;
 };
 
@@ -45,7 +46,13 @@ const createMatch = async (userA: User, userB: User): Promise<Match> => {
     draw: false,
     turnExpiresAt: getTurnExpiration()
   };
-  const match: Match = { id, players: [playerA, playerB], round, rematchExpiresAt: null };
+  const match: Match = {
+    id,
+    players: [playerA, playerB],
+    round,
+    rematchRequests: [],
+    rematchExpiresAt: null
+  };
 
   await redisClient.set(`match:${id}`, JSON.stringify(match));
   await redisClient.set(`user_match:${playerA.id}`, id);
@@ -70,6 +77,32 @@ const updateMatch = async (match: Match): Promise<void> => {
   await redisClient.set(`match:${match.id}`, JSON.stringify(match));
 };
 
+const resetForRematch = async (match: Match): Promise<Match> => {
+  const playerA = match.players[0]!;
+  const playerB = match.players[1]!;
+
+  const tempMark = playerA.mark;
+  playerA.mark = playerB.mark;
+  playerB.mark = tempMark;
+
+  const currentPlayer = playerA.mark === 'X' ? playerA : playerB;
+  match.round = {
+    number: match.round.number + 1,
+    board: Array(BOARD_SIZE).fill(null),
+    currentPlayerId: currentPlayer.id,
+    winnerId: null,
+    status: 'playing',
+    draw: false,
+    turnExpiresAt: getTurnExpiration()
+  };
+  match.rematchRequests = [];
+  match.rematchExpiresAt = null;
+
+  await updateMatch(match);
+
+  return match;
+};
+
 const deleteMatch = async (match: Match): Promise<void> => {
   await redisClient.del(`match:${match.id}`);
   await redisClient.del(`user_match:${match.players[0]?.id}`);
@@ -80,5 +113,6 @@ export default {
   create: createMatch,
   getByUserId: getMatchByUserId,
   update: updateMatch,
+  resetForRematch,
   delete: deleteMatch
 };
