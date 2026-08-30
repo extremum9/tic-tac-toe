@@ -1,4 +1,4 @@
-import type { User } from './types/user';
+import type { User } from '../user/user-model';
 
 export type MatchmakingQueueItem = User & { socketId: string };
 

@@ -9,11 +9,11 @@ import { RedisStore } from 'connect-redis';
 import { Server, type Socket } from 'socket.io';
 
 import config from './config';
-import userController from './controllers/user';
-import { errorHandler, notFoundErrorHandler } from './middlewares/errors';
-import authenticate from './middlewares/authenticate';
+import userController from './user/user-controller';
+import { errorHandler, notFoundErrorHandler } from './error-middleware';
+import authenticate from './user/authenticate-middleware';
 import redisClient from './redis-client';
-import matchSocket from './sockets/match';
+import matchSocket from './match/match-socket';
 
 const app = express();
 const server = createServer(app);
