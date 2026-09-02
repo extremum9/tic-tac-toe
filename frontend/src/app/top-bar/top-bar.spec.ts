@@ -34,14 +34,12 @@ describe(`${TopBar.name}`, () => {
     });
     TestBed.createComponent(TopBar);
 
-    const getRoomsLink = () => page.getByRole('link', { name: 'Rooms' });
     const getLogoutButton = () => page.getByRole('button', { name: 'Log out' });
 
     return {
       mockUser,
       currentUser,
       mockAuthService,
-      getRoomsLink,
       getLogoutButton
     };
   };
@@ -54,22 +52,17 @@ describe(`${TopBar.name}`, () => {
     await expect.element(brandLink).toHaveAttribute('href', '/');
   });
 
-  it('should NOT display user elements if user is not logged in', async () => {
-    const { getRoomsLink, getLogoutButton } = await setup();
-    const roomsLink = getRoomsLink();
-    await expect.element(roomsLink).not.toBeInTheDocument();
-
+  it('should NOT display logout button if user is not logged in', async () => {
+    const { getLogoutButton } = await setup();
     const logoutButton = getLogoutButton();
+
     await expect.element(logoutButton).not.toBeInTheDocument();
   });
 
-  it('should display user elements if user is logged in', async () => {
-    const { currentUser, mockUser, getRoomsLink, getLogoutButton } = await setup();
+  it('should display logout button if user is logged in', async () => {
+    const { currentUser, mockUser, getLogoutButton } = await setup();
     currentUser.set(mockUser);
-    const roomsLink = getRoomsLink();
 
-    await expect.element(roomsLink).toBeVisible();
-    await expect.element(roomsLink).toHaveAttribute('href', '/rooms');
     await expect.element(page.getByText(mockUser.username)).toBeVisible();
     await expect.element(getLogoutButton()).toBeVisible();
   });

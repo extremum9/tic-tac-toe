@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
-import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIconButton } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth-service';
@@ -12,19 +12,7 @@ import { AuthService } from '../auth/auth-service';
       <div
         class="container flex flex-wrap items-center justify-between gap-4 min-h-14 py-1.5 md:min-h-16"
       >
-        <nav aria-label="Primary">
-          <ul class="flex items-center gap-x-4">
-            <li>
-              <a class="text-lg font-medium sm:text-xl" routerLink="/">TicTacToe</a>
-            </li>
-            @if (user()) {
-              <li>
-                <a matButton routerLink="/rooms">Rooms</a>
-              </li>
-            }
-          </ul>
-        </nav>
-
+        <a class="text-lg font-medium sm:text-xl" routerLink="/">TicTacToe</a>
         @if (user(); as user) {
           <div class="flex items-center gap-x-4">
             <span class="text-base">{{ user.username }}</span>
@@ -36,7 +24,7 @@ import { AuthService } from '../auth/auth-service';
       </div>
     </header>
   `,
-  imports: [MatIcon, MatButton, RouterLink, MatIconButton]
+  imports: [MatIcon, RouterLink, MatIconButton]
 })
 export class TopBar {
   private readonly router = inject(Router);
