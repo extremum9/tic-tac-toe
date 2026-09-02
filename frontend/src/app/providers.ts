@@ -2,6 +2,7 @@ import { InjectionToken, Provider } from '@angular/core';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 
 type AppConfig = {
+  baseUrl: string;
   apiUrl: string;
 };
 
