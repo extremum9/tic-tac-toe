@@ -8,9 +8,9 @@ import { createMockCredentials } from '../../test-data';
 import { provideDisabledAnimations } from '../../providers';
 import { AuthService, User } from '../auth-service';
 
-import Register from './register';
+import RegisterPage from './register-page';
 
-describe(`${Register.name}`, () => {
+describe(`${RegisterPage.name}`, () => {
   const setup = async () => {
     const mockCredentials = createMockCredentials();
 
@@ -30,7 +30,7 @@ describe(`${Register.name}`, () => {
         }
       ]
     });
-    TestBed.createComponent(Register);
+    TestBed.createComponent(RegisterPage);
 
     const getUsernameInput = () => page.getByLabelText('Username');
     const getPasswordInput = () => page.getByLabelText('Password');
