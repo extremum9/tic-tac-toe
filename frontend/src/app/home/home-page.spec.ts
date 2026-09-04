@@ -5,9 +5,9 @@ import { page } from 'vitest/browser';
 
 import { AuthService, User } from '../auth/auth-service';
 
-import Home from './home';
+import HomePage from './home-page';
 
-describe(`${Home.name}`, () => {
+describe(`${HomePage.name}`, () => {
   const setup = async () => {
     const currentUser = signal<User | null | undefined>(null);
 
@@ -24,7 +24,7 @@ describe(`${Home.name}`, () => {
         }
       ]
     });
-    TestBed.createComponent(Home);
+    TestBed.createComponent(HomePage);
 
     const loginLink = page.getByRole('link', { name: 'Login' });
     const registerLink = page.getByRole('link', { name: 'Register' });

@@ -2,8 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { FormsModule, NgForm } from '@angular/forms';
 import { MatError, MatFormField, MatInput, MatLabel } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatButton } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth-service';
@@ -12,14 +12,12 @@ import { AuthService } from '../auth-service';
   template: `
     <mat-card class="container max-w-lg">
       <mat-card-header class="justify-center mb-8">
-        <mat-card-title class="text-2xl! font-medium!">Login</mat-card-title>
+        <mat-card-title class="text-2xl! font-medium!">Register</mat-card-title>
       </mat-card-header>
 
       <mat-card-content>
-        @if (loginFailed()) {
-          <span class="block mb-4 text-center text-red-600">
-            The email or password is incorrect
-          </span>
+        @if (registrationFailed()) {
+          <span class="block mb-4 text-center text-red-600">Try again with another username</span>
         }
 
         <form class="grid gap-y-1.5 mb-6" (ngSubmit)="submit(ngForm)" #ngForm="ngForm">
@@ -71,7 +69,7 @@ import { AuthService } from '../auth-service';
 
           <button matButton="filled" type="submit" [disabled]="submitted()">
             <span class="inline-flex items-center gap-x-2">
-              Login
+              Register
               @if (submitted()) {
                 <mat-spinner class="flex-shrink-0" [diameter]="20" />
               }
@@ -80,8 +78,8 @@ import { AuthService } from '../auth-service';
         </form>
 
         <p class="text-center">
-          Don't have an account?
-          <a class="text-primary hover:underline" routerLink="/register">Register</a>
+          Already have an account?
+          <a class="text-primary hover:underline" routerLink="/login">Login</a>
         </p>
       </mat-card-content>
     </mat-card>
@@ -101,7 +99,7 @@ import { AuthService } from '../auth-service';
     RouterLink
   ]
 })
-export default class Login {
+export default class RegisterPage {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
 
@@ -111,20 +109,20 @@ export default class Login {
   };
 
   protected readonly submitted = signal(false);
-  protected readonly loginFailed = signal(false);
+  protected readonly registrationFailed = signal(false);
 
   protected submit(ngForm: NgForm): void {
     if (ngForm.invalid) {
       return;
     }
     this.submitted.set(true);
-    this.loginFailed.set(false);
+    this.registrationFailed.set(false);
     const { username, password } = this.credentials;
-    this.authService.login({ username: username(), password: password() }).subscribe({
+    this.authService.register({ username: username(), password: password() }).subscribe({
       next: () => this.router.navigateByUrl('/'),
       error: () => {
         this.submitted.set(false);
-        this.loginFailed.set(true);
+        this.registrationFailed.set(true);
       }
     });
   }
