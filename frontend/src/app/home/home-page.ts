@@ -1,13 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { AuthService } from '../auth/auth-service';
-import { SocketService } from '../socket-service';
-import { Match, MatchService } from '../match/match-service';
+import { MatchService } from '../match/match-service';
 
 @Component({
   template: `
@@ -41,22 +39,10 @@ import { Match, MatchService } from '../match/match-service';
   imports: [MatButton, RouterLink, MatIcon, MatProgressSpinner]
 })
 export default class HomePage {
-  private readonly router = inject(Router);
-  private readonly socketService = inject(SocketService);
   private readonly matchService = inject(MatchService);
   protected readonly user = inject(AuthService).currentUser;
 
   protected readonly searching = signal(false);
-
-  constructor() {
-    this.socketService
-      .on<Match>('match:found')
-      .pipe(takeUntilDestroyed())
-      .subscribe((match) => {
-        this.searching.set(false);
-        this.router.navigate(['/match', match.id], { state: { match } });
-      });
-  }
 
   protected search(): void {
     this.searching.set(true);
