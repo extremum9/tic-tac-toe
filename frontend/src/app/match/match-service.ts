@@ -1,4 +1,5 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { User } from '../auth/auth-service';
 import { SocketService } from '../socket-service';
@@ -31,7 +32,18 @@ export type Match = {
 
 @Injectable({ providedIn: 'root' })
 export class MatchService {
+  private readonly router = inject(Router);
   private readonly socketService = inject(SocketService);
+
+  private readonly match = signal<Match | null>(null);
+  public readonly currentMatch = this.match.asReadonly();
+
+  constructor() {
+    this.socketService.on<Match>('match:found').subscribe((match) => {
+      this.match.set(match);
+      this.router.navigate(['/match', match.id]);
+    });
+  }
 
   public search(): void {
     this.socketService.emit('match:search');
