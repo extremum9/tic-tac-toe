@@ -32,7 +32,7 @@ export const startTurnTimer = ({ io, match }: { io: Server; match: Match }) => {
     round.winnerId = opponent.id;
     match.rematchExpiresAt = getRematchExpiration();
     await matchStore.update(match);
-    io.to(matchId).emit('match:game_over', match);
+    io.to(matchId).emit('match:updated', match);
     startRematchTimer({ io, match });
   }, TURN_DURATION_MS);
   timers.set(matchId, timer);
