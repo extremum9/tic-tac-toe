@@ -63,7 +63,7 @@ const move = ({ io, user }: { io: Server; user: User }) => {
         round.winnerId = user.id;
       }
       await matchStore.update(match);
-      io.to(matchId).emit('match:game_over', match);
+      io.to(matchId).emit('match:updated', match);
       startRematchTimer({ io, match });
     } else {
       const opponent = players.find((player) => player.id !== user.id)!;
@@ -87,13 +87,13 @@ const rematch = ({ io, socket, user }: { io: Server; socket: Socket; user: User 
     if (!rematchRequests.includes(user.id)) {
       rematchRequests.push(user.id);
       await matchStore.update(match);
-      socket.to(matchId).emit('match:rematch_requested', { requestedBy: user.username });
+      socket.to(matchId).emit('match:updated', match);
     }
 
     if (rematchRequests.length === 2) {
       clearTimer(matchId);
       const updatedMatch = await matchStore.resetForRematch(match);
-      io.to(matchId).emit('match:rematch_started', updatedMatch);
+      io.to(matchId).emit('match:updated', updatedMatch);
       startTurnTimer({ io, match: updatedMatch });
     }
   };
@@ -110,7 +110,7 @@ const leaveMatch = ({ io, socket, user }: { io: Server; socket: Socket; user: Us
     const match = await matchStore.getByUserId(user.id);
     if (match && match.round.status === 'finished') {
       clearTimer(match.id);
-      socket.to(match.id).emit('match:closed', { leftBy: user.username });
+      socket.to(match.id).emit('match:opponent_left', { username: user.username });
       io.socketsLeave(match.id);
       await matchStore.delete(match);
     }
@@ -122,7 +122,7 @@ const abortMatch = ({ io, socket, user }: { io: Server; socket: Socket; user: Us
     const match = await matchStore.getByUserId(user.id);
     if (match && match.round.status === 'playing') {
       clearTimer(match.id);
-      socket.to(match.id).emit('match:aborted', { abortedBy: user.username });
+      socket.to(match.id).emit('match:opponent_aborted', { username: user.username });
       io.socketsLeave(match.id);
       await matchStore.delete(match);
     }
