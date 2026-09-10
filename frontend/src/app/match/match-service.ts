@@ -43,6 +43,9 @@ export class MatchService {
       this.match.set(match);
       this.router.navigate(['/match', match.id]);
     });
+    this.socketService.on<Match>('match:updated').subscribe((match) => {
+      this.match.set(match);
+    });
   }
 
   public search(): void {
@@ -51,5 +54,9 @@ export class MatchService {
 
   public cancel(): void {
     this.socketService.emit('match:cancel');
+  }
+
+  public move(cellIndex: number): void {
+    this.socketService.emit('match:move', cellIndex);
   }
 }
