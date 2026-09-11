@@ -59,4 +59,8 @@ export class MatchService {
   public move(cellIndex: number): void {
     this.socketService.emit('match:move', cellIndex);
   }
+
+  public rematch(): void {
+    this.socketService.emit('match:rematch');
+  }
 }
