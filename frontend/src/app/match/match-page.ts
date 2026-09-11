@@ -76,7 +76,7 @@ const TURN_DURATION_MS = 30_000;
           </mat-dialog-content>
           <mat-dialog-actions align="center">
             @let requestedByMe = match.rematchRequests.includes(me().id);
-            <button matButton [disabled]="requestedByMe" cdkFocusInitial>
+            <button matButton [disabled]="requestedByMe" cdkFocusInitial (click)="rematch()">
               <mat-icon>refresh</mat-icon>
               {{ requestedByMe ? 'Waiting for opponent...' : 'Rematch' }}
             </button>
@@ -181,5 +181,9 @@ export default class MatchPage implements OnDestroy {
 
   protected move(index: number): void {
     this.matchService.move(index);
+  }
+
+  protected rematch(): void {
+    this.matchService.rematch();
   }
 }
