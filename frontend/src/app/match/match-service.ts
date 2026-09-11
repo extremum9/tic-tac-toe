@@ -48,6 +48,7 @@ export class MatchService {
     this.socketService.on<Match>('match:updated').subscribe((match) => {
       this.match.set(match);
     });
+    this.socketService.on('match:closed').subscribe(() => this.clear());
     this.socketService.on<{ username: string }>('match:opponent_left').subscribe((opponent) => {
       this.clear();
       this.snackBar.open(`${opponent.username} left the game.`, '', {
