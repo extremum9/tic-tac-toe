@@ -1,5 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { User } from '../auth/auth-service';
 import { SocketService } from '../socket-service';
@@ -34,6 +35,7 @@ export type Match = {
 export class MatchService {
   private readonly router = inject(Router);
   private readonly socketService = inject(SocketService);
+  private readonly snackBar = inject(MatSnackBar);
 
   private readonly match = signal<Match | null>(null);
   public readonly currentMatch = this.match.asReadonly();
@@ -45,6 +47,15 @@ export class MatchService {
     });
     this.socketService.on<Match>('match:updated').subscribe((match) => {
       this.match.set(match);
+    });
+    this.socketService.on<{ username: string }>('match:opponent_left').subscribe((opponent) => {
+      this.clear();
+      this.snackBar.open(`${opponent.username} left the game.`, '', {
+        panelClass: 'snackbar-warning',
+        horizontalPosition: 'end',
+        verticalPosition: 'top',
+        duration: 3000
+      });
     });
   }
 
@@ -62,5 +73,15 @@ export class MatchService {
 
   public rematch(): void {
     this.socketService.emit('match:rematch');
+  }
+
+  public leave(): void {
+    this.socketService.emit('match:leave');
+    this.clear();
+  }
+
+  private clear(): void {
+    this.match.set(null);
+    this.router.navigateByUrl('/');
   }
 }
