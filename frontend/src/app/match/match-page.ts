@@ -80,7 +80,7 @@ const TURN_DURATION_MS = 30_000;
               <mat-icon>refresh</mat-icon>
               {{ requestedByMe ? 'Waiting for opponent...' : 'Rematch' }}
             </button>
-            <button matButton>
+            <button matButton (click)="leave()">
               <mat-icon>logout</mat-icon>
               Leave
             </button>
@@ -185,5 +185,9 @@ export default class MatchPage implements OnDestroy {
 
   protected rematch(): void {
     this.matchService.rematch();
+  }
+
+  protected leave(): void {
+    this.matchService.leave();
   }
 }
