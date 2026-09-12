@@ -14,6 +14,7 @@ import { errorHandler, notFoundErrorHandler } from './error-middleware';
 import authenticate from './user/authenticate-middleware';
 import redisClient from './redis-client';
 import matchSocket from './match/match-socket';
+import { matchmakingQueue } from './match/matchmaking-queue';
 
 const app = express();
 const server = createServer(app);
@@ -84,6 +85,14 @@ io.use(async (socket: Socket, next) => {
   socket.on('match:cancel', matchSocket.cancel({ user }));
   socket.on('match:leave', matchSocket.leave({ io, socket, user }));
   socket.on('match:abort', matchSocket.abort({ io, socket, user }));
+  socket.on('disconnect', async () => {
+    matchmakingQueue.remove(user.id);
+
+    const activeSockets = await io.in(`user:${user.id}`).fetchSockets();
+    if (!activeSockets.length) {
+      matchSocket.leave({ io, socket, user });
+    }
+  });
 });
 
 void (async () => {
