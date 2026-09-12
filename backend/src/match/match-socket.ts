@@ -99,6 +99,16 @@ const rematch = ({ io, socket, user }: { io: Server; socket: Socket; user: User 
   };
 };
 
+const rejoinMatch = ({ socket, user }: { socket: Socket; user: User }) => {
+  return async () => {
+    const match = await matchStore.getByUserId(user.id);
+    if (match) {
+      await socket.join(match.id);
+      socket.emit('match:updated', match);
+    }
+  };
+};
+
 const cancelMatch = ({ user }: { user: User }) => {
   return async () => {
     matchmakingQueue.remove(user.id);
@@ -133,6 +143,7 @@ export default {
   search: searchMatch,
   move,
   rematch,
+  rejoin: rejoinMatch,
   cancel: cancelMatch,
   leave: leaveMatch,
   abort: abortMatch
