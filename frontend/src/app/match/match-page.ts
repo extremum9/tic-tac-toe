@@ -3,7 +3,9 @@ import {
   computed,
   effect,
   inject,
+  input,
   OnDestroy,
+  OnInit,
   signal,
   TemplateRef,
   viewChild
@@ -101,7 +103,7 @@ const TURN_DURATION_MS = 30_000;
     MatButton
   ]
 })
-export default class MatchPage implements OnDestroy {
+export default class MatchPage implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly matchService = inject(MatchService);
   private readonly dialog = inject(MatDialog);
@@ -110,6 +112,8 @@ export default class MatchPage implements OnDestroy {
   protected readonly match = this.matchService.currentMatch;
   protected readonly turnTimerProgress = signal(100);
   protected readonly rematchTimerSeconds = signal(0);
+
+  protected readonly id = input.required<string>();
 
   protected readonly me = computed(() =>
     this.match()?.players.find((player) => player.id === this.user()?.id)
@@ -160,6 +164,14 @@ export default class MatchPage implements OnDestroy {
 
       onCleanup(() => timerId && clearInterval(timerId));
     });
+  }
+
+  public ngOnInit() {
+    const match = this.match();
+    const id = this.id();
+    if (!match || match.id !== id) {
+      this.matchService.rejoin(id);
+    }
   }
 
   public ngOnDestroy(): void {
