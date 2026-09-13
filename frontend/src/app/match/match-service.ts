@@ -45,6 +45,15 @@ export class MatchService {
       this.match.set(match);
       this.router.navigate(['/match', match.id]);
     });
+    this.socketService.on('match:not_found').subscribe(() => {
+      this.router.navigateByUrl('/');
+      this.snackBar.open('Game room unavailable', '', {
+        panelClass: 'snackbar-danger',
+        horizontalPosition: 'end',
+        verticalPosition: 'top',
+        duration: 3000
+      });
+    });
     this.socketService.on<Match>('match:updated').subscribe((match) => {
       this.match.set(match);
     });
@@ -74,6 +83,10 @@ export class MatchService {
 
   public rematch(): void {
     this.socketService.emit('match:rematch');
+  }
+
+  public rejoin(matchId: string): void {
+    this.socketService.emit('match:rejoin', matchId);
   }
 
   public leave(): void {
