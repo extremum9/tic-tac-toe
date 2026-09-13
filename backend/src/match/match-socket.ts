@@ -100,12 +100,14 @@ const rematch = ({ io, socket, user }: { io: Server; socket: Socket; user: User 
 };
 
 const rejoinMatch = ({ socket, user }: { socket: Socket; user: User }) => {
-  return async () => {
+  return async (matchId: string) => {
     const match = await matchStore.getByUserId(user.id);
-    if (match) {
-      await socket.join(match.id);
-      socket.emit('match:updated', match);
+    if (!match || match.id !== matchId) {
+      return void socket.emit('match:not_found');
     }
+
+    await socket.join(match.id);
+    socket.emit('match:updated', match);
   };
 };
 
