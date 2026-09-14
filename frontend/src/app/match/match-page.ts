@@ -24,7 +24,14 @@ import { MatButton } from '@angular/material/button';
 
 import { AuthService } from '../auth/auth-service';
 
-import { MatchService } from './match-service';
+import { Match, MatchService, Player } from './match-service';
+
+type ViewModel = {
+  match: Match;
+  me: Player;
+  opponent: Player;
+  myTurn: boolean;
+};
 
 const TIMER_TIMEOUT_MS = 50;
 const TURN_DURATION_MS = 30_000;
@@ -32,27 +39,27 @@ const TURN_DURATION_MS = 30_000;
 @Component({
   template: `
     <div class="grid place-content-center container">
-      @if (match(); as match) {
+      @if (viewModel(); as vm) {
         <div class="flex items-center justify-between w-full max-w-sm mb-4 text-lg">
-          <span [class]="myTurn() ? 'font-bold text-blue-600' : ''"
-            >{{ me().username }} ({{ me().mark }})</span
+          <span [class]="vm.myTurn ? 'font-bold text-blue-600' : ''"
+            >{{ vm.me.username }} ({{ vm.me.mark }})</span
           >
           <span class="text-gray-400">VS</span>
-          <span [class]="!myTurn() ? 'font-bold text-red-600' : ''"
-            >{{ opponent().username }} ({{ opponent().mark }})</span
+          <span [class]="!vm.myTurn ? 'font-bold text-red-600' : ''"
+            >{{ vm.opponent.username }} ({{ vm.opponent.mark }})</span
           >
         </div>
 
         <mat-progress-bar class="max-w-sm mb-8" mode="determinate" [value]="turnTimerProgress()" />
 
         <div class="grid grid-cols-3 grid-rows-3 gap-2 w-72 h-72">
-          @for (cell of match.round.board; track $index) {
+          @for (cell of vm.match.round.board; track $index) {
             <button
               class="grid place-content-center border border-gray-700 rounded-lg text-5xl font-medium cursor-pointer transition-[background-color] duration-200 hover:bg-gray-800 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-              [class.text-blue-600]="cell === me().mark"
-              [class.text-red-600]="cell === opponent().mark"
+              [class.text-blue-600]="cell === vm.me.mark"
+              [class.text-red-600]="cell === vm.opponent.mark"
               type="button"
-              [disabled]="cell !== null || !myTurn() || match.round.status !== 'playing'"
+              [disabled]="cell !== null || !vm.myTurn || vm.match.round.status !== 'playing'"
               (click)="move($index)"
             >
               {{ cell }}
@@ -62,22 +69,22 @@ const TURN_DURATION_MS = 30_000;
 
         <ng-template #gameOverDialogTemplate>
           <h2 matDialogTitle>
-            @if (match.round.draw) {
+            @if (vm.match.round.draw) {
               It's a draw!
             } @else {
-              {{ match.round.winnerId === me().id ? 'You won! 🎉' : 'You lost.' }}
+              {{ vm.match.round.winnerId === vm.me.id ? 'You won! 🎉' : 'You lost.' }}
             }
           </h2>
           <mat-dialog-content>
             <p>
               Rematch expires in <span class="text-red-600">{{ rematchTimerSeconds() }}s</span>
             </p>
-            @if (match.rematchRequests.includes(opponent().id)) {
+            @if (vm.match.rematchRequests.includes(vm.opponent.id)) {
               <p class="text-green-700">Your opponent wants to play again</p>
             }
           </mat-dialog-content>
           <mat-dialog-actions align="center">
-            @let requestedByMe = match.rematchRequests.includes(me().id);
+            @let requestedByMe = vm.match.rematchRequests.includes(vm.me.id);
             <button matButton [disabled]="requestedByMe" cdkFocusInitial (click)="rematch()">
               <mat-icon>refresh</mat-icon>
               {{ requestedByMe ? 'Waiting for opponent...' : 'Rematch' }}
@@ -115,15 +122,19 @@ export default class MatchPage implements OnInit, OnDestroy {
 
   protected readonly id = input.required<string>();
 
-  protected readonly me = computed(() =>
-    this.match()?.players.find((player) => player.id === this.user()?.id)
-  );
-  protected readonly opponent = computed(() =>
-    this.match()?.players.find((player) => player.id !== this.user()?.id)
-  );
-  protected readonly myTurn = computed(
-    () => this.match()?.round.currentPlayerId === this.user()?.id
-  );
+  protected readonly viewModel = computed<ViewModel | undefined>(() => {
+    const match = this.match();
+    const user = this.user();
+    if (!match || !user) {
+      return;
+    }
+
+    const me = match.players.find((player) => player.id === user.id)!;
+    const opponent = match.players.find((player) => player.id !== user.id)!;
+    const myTurn = match.round.currentPlayerId === user.id;
+
+    return { match, me, opponent, myTurn };
+  });
 
   protected readonly gameOverDialogTemplate =
     viewChild<TemplateRef<unknown>>('gameOverDialogTemplate');
@@ -148,18 +159,24 @@ export default class MatchPage implements OnInit, OnDestroy {
           this.dialogRef.close();
           this.dialogRef = null;
         }
-        timerId = setInterval(() => {
+        const updateTurn = () => {
           const remainingMs = turnExpiresAt - Date.now();
-          this.turnTimerProgress.set(Math.max(0, (remainingMs / TURN_DURATION_MS) * 100));
-        }, TIMER_TIMEOUT_MS);
+          this.turnTimerProgress.set(
+            Math.min(100, Math.max(0, (remainingMs / TURN_DURATION_MS) * 100))
+          );
+        };
+        updateTurn();
+        timerId = setInterval(updateTurn, TIMER_TIMEOUT_MS);
       } else if (status === 'finished' && rematchExpiresAt) {
         if (!this.dialogRef) {
           this.openDialog();
         }
-        timerId = setInterval(() => {
+        const updateRematch = () => {
           const remainingMs = rematchExpiresAt - Date.now();
-          this.rematchTimerSeconds.set(Math.max(0, Math.ceil(remainingMs / 1000)));
-        }, TIMER_TIMEOUT_MS);
+          this.rematchTimerSeconds.set(Math.min(10, Math.max(0, Math.ceil(remainingMs / 1000))));
+        };
+        updateRematch();
+        timerId = setInterval(updateRematch, TIMER_TIMEOUT_MS);
       }
 
       onCleanup(() => timerId && clearInterval(timerId));
