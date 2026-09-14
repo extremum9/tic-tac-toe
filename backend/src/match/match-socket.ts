@@ -76,7 +76,7 @@ const move = ({ io, user }: { io: Server; user: User }) => {
   };
 };
 
-const rematch = ({ io, socket, user }: { io: Server; socket: Socket; user: User }) => {
+const rematch = ({ io, user }: { io: Server; user: User }) => {
   return async () => {
     const match = await matchStore.getByUserId(user.id);
     if (!match || match.round.status !== 'finished') {
@@ -87,7 +87,7 @@ const rematch = ({ io, socket, user }: { io: Server; socket: Socket; user: User 
     if (!rematchRequests.includes(user.id)) {
       rematchRequests.push(user.id);
       await matchStore.update(match);
-      socket.to(matchId).emit('match:updated', match);
+      io.to(matchId).emit('match:updated', match);
     }
 
     if (rematchRequests.length === 2) {
