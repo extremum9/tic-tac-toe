@@ -81,7 +81,7 @@ io.use(async (socket: Socket, next) => {
   const user = socket.user;
   socket.on('match:search', matchSocket.search({ io, socket, user }));
   socket.on('match:move', matchSocket.move({ io, user }));
-  socket.on('match:rematch', matchSocket.rematch({ io, socket, user }));
+  socket.on('match:rematch', matchSocket.rematch({ io, user }));
   socket.on('match:rejoin', matchSocket.rejoin({ socket, user }));
   socket.on('match:cancel', matchSocket.cancel({ user }));
   socket.on('match:leave', matchSocket.leave({ io, socket, user }));
