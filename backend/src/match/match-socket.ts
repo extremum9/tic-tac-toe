@@ -16,10 +16,7 @@ const searchMatch = ({ io, socket, user }: { io: Server; socket: Socket; user: U
   return async () => {
     const match = await matchStore.getByUserId(user.id);
     if (match) {
-      return void socket.emit('match:error', {
-        code: 'ALREADY_IN_MATCH',
-        error: 'You have an active match.'
-      });
+      return void socket.emit('match:active', { id: match.id });
     }
 
     matchmakingQueue.enqueue({ ...user, socketId: socket.id });
@@ -105,7 +102,6 @@ const rejoinMatch = ({ socket, user }: { socket: Socket; user: User }) => {
     if (!match || match.id !== matchId) {
       return void socket.emit('match:not_found');
     }
-
     await socket.join(match.id);
     socket.emit('match:updated', match);
   };
@@ -141,6 +137,15 @@ const abortMatch = ({ io, socket, user }: { io: Server; socket: Socket; user: Us
   };
 };
 
+const checkActiveMatch = ({ socket, user }: { socket: Socket; user: User }) => {
+  return async () => {
+    const match = await matchStore.getByUserId(user.id);
+    if (match) {
+      socket.emit('match:active', { id: match.id });
+    }
+  };
+};
+
 export default {
   search: searchMatch,
   move,
@@ -148,5 +153,6 @@ export default {
   rejoin: rejoinMatch,
   cancel: cancelMatch,
   leave: leaveMatch,
-  abort: abortMatch
+  abort: abortMatch,
+  checkActive: checkActiveMatch
 };

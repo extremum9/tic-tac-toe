@@ -86,6 +86,7 @@ io.use(async (socket: Socket, next) => {
   socket.on('match:cancel', matchSocket.cancel({ user }));
   socket.on('match:leave', matchSocket.leave({ io, socket, user }));
   socket.on('match:abort', matchSocket.abort({ io, socket, user }));
+  socket.on('match:check_active', matchSocket.checkActive({ socket, user }));
   socket.on('disconnect', async () => {
     matchmakingQueue.remove(user.id);
 
