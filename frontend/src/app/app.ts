@@ -4,6 +4,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 import { TopBar } from './top-bar/top-bar';
 import { AuthService } from './auth/auth-service';
+import { MatchService } from './match/match-service';
 
 @Component({
   selector: 'ttt-root',
@@ -26,10 +27,12 @@ import { AuthService } from './auth/auth-service';
 })
 export class App {
   private readonly authService = inject(AuthService);
+  private readonly matchService = inject(MatchService);
 
   protected readonly user = this.authService.currentUser;
 
   constructor() {
     this.authService.getUser().subscribe();
+    this.matchService.checkActive();
   }
 }
