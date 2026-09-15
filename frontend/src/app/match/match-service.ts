@@ -41,13 +41,16 @@ export class MatchService {
   public readonly currentMatch = this.match.asReadonly();
 
   constructor() {
+    this.socketService.on<{ id: string }>('match:active').subscribe((match) => {
+      this.router.navigate(['/match', match.id]);
+    });
     this.socketService.on<Match>('match:found').subscribe((match) => {
       this.match.set(match);
       this.router.navigate(['/match', match.id]);
     });
     this.socketService.on('match:not_found').subscribe(() => {
       this.router.navigateByUrl('/');
-      this.snackBar.open('Game room unavailable', '', {
+      this.snackBar.open('Match unavailable', '', {
         panelClass: 'snackbar-danger',
         horizontalPosition: 'end',
         verticalPosition: 'top',
@@ -92,6 +95,10 @@ export class MatchService {
   public leave(): void {
     this.socketService.emit('match:leave');
     this.clear();
+  }
+
+  public checkActive(): void {
+    this.socketService.emit('match:check_active');
   }
 
   private clear(): void {
