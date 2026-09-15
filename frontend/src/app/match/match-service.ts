@@ -1,9 +1,9 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { User } from '../auth/auth-service';
 import { SocketService } from '../socket-service';
+import { SnackBar } from '../snack-bar/snack-bar';
 
 export type Mark = 'X' | 'O';
 
@@ -35,7 +35,7 @@ export type Match = {
 export class MatchService {
   private readonly router = inject(Router);
   private readonly socketService = inject(SocketService);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly snackBar = inject(SnackBar);
 
   private readonly match = signal<Match | null>(null);
   public readonly currentMatch = this.match.asReadonly();
@@ -50,12 +50,7 @@ export class MatchService {
     });
     this.socketService.on('match:not_found').subscribe(() => {
       this.router.navigateByUrl('/');
-      this.snackBar.open('Match unavailable', '', {
-        panelClass: 'snackbar-danger',
-        horizontalPosition: 'end',
-        verticalPosition: 'top',
-        duration: 3000
-      });
+      this.snackBar.showError('Match unavailable');
     });
     this.socketService.on<Match>('match:updated').subscribe((match) => {
       this.match.set(match);
@@ -63,12 +58,7 @@ export class MatchService {
     this.socketService.on('match:closed').subscribe(() => this.clear());
     this.socketService.on<{ username: string }>('match:opponent_left').subscribe((opponent) => {
       this.clear();
-      this.snackBar.open(`${opponent.username} left the game.`, '', {
-        panelClass: 'snackbar-warning',
-        horizontalPosition: 'end',
-        verticalPosition: 'top',
-        duration: 3000
-      });
+      this.snackBar.showWarn(`${opponent.username} left the game.`);
     });
   }
 

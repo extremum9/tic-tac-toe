@@ -57,11 +57,21 @@ mat-form-field {
   width: 100%;
 }
 
-.snackbar-warning {
+.snackbar-warn {
   @include mat.snack-bar-overrides(
     (
       container-color: var(--color-yellow-800),
       supporting-text-color: var(--color-white)
+    )
+  );
+}
+
+.snackbar-error {
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--color-red-800),
+      supporting-text-color: var(--color-white),
+      button-color: var(--color-white)
     )
   );
 }
