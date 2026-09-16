@@ -116,22 +116,13 @@ const cancelMatch = ({ user }: { user: User }) => {
 const leaveMatch = ({ io, socket, user }: { io: Server; socket: Socket; user: User }) => {
   return async () => {
     const match = await matchStore.getByUserId(user.id);
-    if (match && match.round.status === 'finished') {
-      clearTimer(match.id);
-      socket.to(match.id).emit('match:opponent_left', { username: user.username });
-      io.socketsLeave(match.id);
-      await matchStore.delete(match);
-    }
-  };
-};
-
-const abortMatch = ({ io, socket, user }: { io: Server; socket: Socket; user: User }) => {
-  return async () => {
-    const match = await matchStore.getByUserId(user.id);
-    if (match && match.round.status === 'playing') {
-      clearTimer(match.id);
-      socket.to(match.id).emit('match:opponent_aborted', { username: user.username });
-      io.socketsLeave(match.id);
+    if (match) {
+      const { id: matchId, round } = match;
+      clearTimer(matchId);
+      const eventName =
+        round.status === 'finished' ? 'match:opponent_left' : 'match:opponent_aborted';
+      socket.to(matchId).emit(eventName, { username: user.username });
+      io.socketsLeave(matchId);
       await matchStore.delete(match);
     }
   };
@@ -153,6 +144,5 @@ export default {
   rejoin: rejoinMatch,
   cancel: cancelMatch,
   leave: leaveMatch,
-  abort: abortMatch,
   checkActive: checkActiveMatch
 };
