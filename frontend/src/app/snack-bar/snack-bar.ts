@@ -21,7 +21,7 @@ export class SnackBar {
 
   public showError(message: string): void {
     this.snackBar.open(message, '', {
-      panelClass: 'snackbar-danger',
+      panelClass: 'snackbar-error',
       ...this.config
     });
   }
