@@ -23,6 +23,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 
 import { AuthService } from '../auth/auth-service';
+import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 
 import { Match, MatchService, Player } from './match-service';
 
@@ -52,7 +53,7 @@ const TURN_DURATION_MS = 30_000;
 
         <mat-progress-bar class="max-w-sm mb-8" mode="determinate" [value]="turnTimerProgress()" />
 
-        <div class="grid grid-cols-3 grid-rows-3 gap-2 w-72 h-72">
+        <div class="grid grid-cols-3 grid-rows-3 gap-2 w-72 h-72 mb-8">
           @for (cell of vm.match.round.board; track $index) {
             <button
               class="grid place-content-center border border-gray-700 rounded-lg text-5xl font-medium cursor-pointer transition-[background-color] duration-200 hover:bg-gray-800 disabled:cursor-not-allowed disabled:hover:bg-transparent"
@@ -67,20 +68,26 @@ const TURN_DURATION_MS = 30_000;
           }
         </div>
 
+        @if (vm.match.round.status === 'playing') {
+          <button class="justify-self-center error" matButton="filled" (click)="abort()">
+            Abort game
+          </button>
+        }
+
         <ng-template #gameOverDialogTemplate>
-          <h2 matDialogTitle>
+          <h2 class="text-center" matDialogTitle>
             @if (vm.match.round.draw) {
               It's a draw!
             } @else {
               {{ vm.match.round.winnerId === vm.me.id ? 'You won! 🎉' : 'You lost.' }}
             }
           </h2>
-          <mat-dialog-content>
-            <p>
-              Rematch expires in <span class="text-red-600">{{ rematchTimerSeconds() }}s</span>
+          <mat-dialog-content class="text-center">
+            <p class="mb-2">
+              Rematch expires in <span class="text-red-500">{{ rematchTimerSeconds() }}s</span>
             </p>
             @if (vm.match.rematchRequests.includes(vm.opponent.id)) {
-              <p class="text-green-700">Your opponent wants to play again</p>
+              <p class="text-green-600">Your opponent wants to play again</p>
             }
           </mat-dialog-content>
           <mat-dialog-actions align="center">
@@ -139,7 +146,7 @@ export default class MatchPage implements OnInit, OnDestroy {
   protected readonly gameOverDialogTemplate =
     viewChild<TemplateRef<unknown>>('gameOverDialogTemplate');
 
-  private dialogRef: MatDialogRef<unknown> | null = null;
+  private gameOverDialogRef: MatDialogRef<unknown> | null = null;
 
   constructor() {
     effect((onCleanup) => {
@@ -155,9 +162,9 @@ export default class MatchPage implements OnInit, OnDestroy {
       let timerId: number | undefined;
 
       if (status === 'playing' && turnExpiresAt) {
-        if (this.dialogRef) {
-          this.dialogRef.close();
-          this.dialogRef = null;
+        if (this.gameOverDialogRef) {
+          this.gameOverDialogRef.close();
+          this.gameOverDialogRef = null;
         }
         const updateTurn = () => {
           const remainingMs = turnExpiresAt - Date.now();
@@ -168,8 +175,8 @@ export default class MatchPage implements OnInit, OnDestroy {
         updateTurn();
         timerId = setInterval(updateTurn, TIMER_TIMEOUT_MS);
       } else if (status === 'finished' && rematchExpiresAt) {
-        if (!this.dialogRef) {
-          this.openDialog();
+        if (!this.gameOverDialogRef) {
+          this.openGameOverDialog();
         }
         const updateRematch = () => {
           const remainingMs = rematchExpiresAt - Date.now();
@@ -192,19 +199,15 @@ export default class MatchPage implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
-    if (this.dialogRef) {
-      this.dialogRef.close();
+    if (this.gameOverDialogRef) {
+      this.gameOverDialogRef.close();
     }
   }
 
-  protected openDialog(): void {
+  protected openGameOverDialog(): void {
     const template = this.gameOverDialogTemplate();
     if (template) {
-      this.dialogRef = this.dialog.open(template, {
-        disableClose: true,
-        enterAnimationDuration: '0ms',
-        exitAnimationDuration: '0ms'
-      });
+      this.gameOverDialogRef = this.dialog.open(template, { disableClose: true });
     }
   }
 
@@ -218,5 +221,14 @@ export default class MatchPage implements OnInit, OnDestroy {
 
   protected leave(): void {
     this.matchService.leave();
+  }
+
+  protected abort(): void {
+    const dialogRef = this.dialog.open(ConfirmDialog, { data: { confirmText: 'Leave' } });
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.matchService.leave();
+      }
+    });
   }
 }
