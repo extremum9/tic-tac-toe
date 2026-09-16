@@ -60,6 +60,10 @@ export class MatchService {
       this.clear();
       this.snackBar.showWarn(`${opponent.username} left the game.`);
     });
+    this.socketService.on<{ username: string }>('match:opponent_aborted').subscribe((opponent) => {
+      this.clear();
+      this.snackBar.showWarn(`${opponent.username} aborted the game.`);
+    });
   }
 
   public search(): void {

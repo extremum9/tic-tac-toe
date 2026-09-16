@@ -57,6 +57,15 @@ mat-form-field {
   width: 100%;
 }
 
+button[matButton='filled'].error {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--color-red-800),
+      filled-label-text-color: var(--color-white)
+    )
+  );
+}
+
 .snackbar-warn {
   @include mat.snack-bar-overrides(
     (
