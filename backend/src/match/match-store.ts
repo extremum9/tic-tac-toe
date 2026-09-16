@@ -80,7 +80,6 @@ const updateMatch = async (match: Match): Promise<void> => {
 const resetForRematch = async (match: Match): Promise<Match> => {
   const playerA = match.players[0]!;
   const playerB = match.players[1]!;
-
   const tempMark = playerA.mark;
   playerA.mark = playerB.mark;
   playerB.mark = tempMark;
@@ -109,10 +108,15 @@ const deleteMatch = async (match: Match): Promise<void> => {
   await redisClient.del(`user_match:${match.players[1]?.id}`);
 };
 
+const deleteUser = async (userId: string): Promise<void> => {
+  await redisClient.del(`user_match:${userId}`);
+};
+
 export default {
   create: createMatch,
   getByUserId: getMatchByUserId,
   update: updateMatch,
   resetForRematch,
-  delete: deleteMatch
+  delete: deleteMatch,
+  deleteUser
 };
