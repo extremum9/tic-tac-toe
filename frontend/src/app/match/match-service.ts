@@ -91,6 +91,11 @@ export class MatchService {
     this.clear();
   }
 
+  public abort(): void {
+    this.socketService.emit('match:abort');
+    this.clear();
+  }
+
   public checkActive(): void {
     this.socketService.emit('match:check_active');
   }
