@@ -85,13 +85,14 @@ io.use(async (socket: Socket, next) => {
   socket.on('match:rejoin', matchSocket.rejoin({ socket, user }));
   socket.on('match:cancel', matchSocket.cancel({ user }));
   socket.on('match:leave', matchSocket.leave({ io, socket, user }));
+  socket.on('match:abort', matchSocket.abort({ io, socket, user }));
   socket.on('match:check_active', matchSocket.checkActive({ socket, user }));
   socket.on('disconnect', async () => {
     matchmakingQueue.remove(user.id);
 
     const activeSockets = await io.in(`user:${user.id}`).fetchSockets();
     if (!activeSockets.length) {
-      matchSocket.leave({ io, socket, user });
+      await matchSocket.leave({ io, socket, user })();
     }
   });
 });

@@ -224,10 +224,10 @@ export default class MatchPage implements OnInit, OnDestroy {
   }
 
   protected abort(): void {
-    const dialogRef = this.dialog.open(ConfirmDialog, { data: { confirmText: 'Leave' } });
+    const dialogRef = this.dialog.open(ConfirmDialog, { data: { confirmText: 'Abort' } });
     dialogRef.afterClosed().subscribe((result) => {
       if (result) {
-        this.matchService.leave();
+        this.matchService.abort();
       }
     });
   }
