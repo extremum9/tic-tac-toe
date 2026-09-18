@@ -26,6 +26,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../auth/auth-service';
 
 import { Match, MatchService, Player } from './match-service';
+import { MatchHeader } from './match-header/match-header';
 
 type ViewModel = {
   match: Match;
@@ -36,20 +37,13 @@ type ViewModel = {
 
 const TIMER_TIMEOUT_MS = 50;
 const TURN_DURATION_MS = 30_000;
+const REMATCH_DURATION_S = 10;
 
 @Component({
   template: `
     <div class="grid place-content-center container">
       @if (viewModel(); as vm) {
-        <div class="flex items-center justify-between w-full max-w-sm mb-4 text-lg">
-          <span [class]="vm.myTurn ? 'font-bold text-blue-600' : ''"
-            >{{ vm.me.username }} ({{ vm.me.mark }})</span
-          >
-          <span class="text-gray-400">VS</span>
-          <span [class]="!vm.myTurn ? 'font-bold text-red-600' : ''"
-            >{{ vm.opponent.username }} ({{ vm.opponent.mark }})</span
-          >
-        </div>
+        <ttt-match-header [me]="vm.me" [opponent]="vm.opponent" [myTurn]="vm.myTurn" />
 
         <mat-progress-bar class="max-w-sm mb-8" mode="determinate" [value]="turnTimerProgress()" />
 
@@ -114,7 +108,8 @@ const TURN_DURATION_MS = 30_000;
     MatDialogContent,
     MatDialogActions,
     MatIcon,
-    MatButton
+    MatButton,
+    MatchHeader
   ]
 })
 export default class MatchPage implements OnInit, OnDestroy {
@@ -163,10 +158,7 @@ export default class MatchPage implements OnInit, OnDestroy {
       let timerId: number | undefined;
 
       if (status === 'playing' && turnExpiresAt) {
-        if (this.gameOverDialogRef) {
-          this.gameOverDialogRef.close();
-          this.gameOverDialogRef = null;
-        }
+        this.closeGameOverDialog();
         const updateTurn = () => {
           const remainingMs = turnExpiresAt - Date.now();
           this.turnTimerProgress.set(
@@ -176,12 +168,12 @@ export default class MatchPage implements OnInit, OnDestroy {
         updateTurn();
         timerId = setInterval(updateTurn, TIMER_TIMEOUT_MS);
       } else if (status === 'finished' && rematchExpiresAt) {
-        if (!this.gameOverDialogRef) {
-          this.openGameOverDialog();
-        }
+        this.openGameOverDialog();
         const updateRematch = () => {
           const remainingMs = rematchExpiresAt - Date.now();
-          this.rematchTimerSeconds.set(Math.min(10, Math.max(0, Math.ceil(remainingMs / 1000))));
+          this.rematchTimerSeconds.set(
+            Math.min(REMATCH_DURATION_S, Math.max(0, Math.ceil(remainingMs / 1000)))
+          );
         };
         updateRematch();
         timerId = setInterval(updateRematch, TIMER_TIMEOUT_MS);
@@ -206,9 +198,19 @@ export default class MatchPage implements OnInit, OnDestroy {
   }
 
   protected openGameOverDialog(): void {
+    if (this.gameOverDialogRef) {
+      return;
+    }
     const template = this.gameOverDialogTemplate();
     if (template) {
       this.gameOverDialogRef = this.dialog.open(template, { disableClose: true });
+    }
+  }
+
+  protected closeGameOverDialog(): void {
+    if (this.gameOverDialogRef) {
+      this.gameOverDialogRef.close();
+      this.gameOverDialogRef = null;
     }
   }
 
