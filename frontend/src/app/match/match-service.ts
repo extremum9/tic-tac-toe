@@ -93,7 +93,7 @@ export class MatchService {
 
   public abort(): void {
     this.socketService.emit('match:abort');
-    this.clear();
+    this.match.set(null);
   }
 
   public checkActive(): void {

@@ -21,9 +21,9 @@ import {
 } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
+import { Router } from '@angular/router';
 
 import { AuthService } from '../auth/auth-service';
-import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 
 import { Match, MatchService, Player } from './match-service';
 
@@ -118,6 +118,7 @@ const TURN_DURATION_MS = 30_000;
   ]
 })
 export default class MatchPage implements OnInit, OnDestroy {
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly matchService = inject(MatchService);
   private readonly dialog = inject(MatDialog);
@@ -224,11 +225,6 @@ export default class MatchPage implements OnInit, OnDestroy {
   }
 
   protected abort(): void {
-    const dialogRef = this.dialog.open(ConfirmDialog, { data: { confirmText: 'Abort' } });
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result) {
-        this.matchService.abort();
-      }
-    });
+    this.router.navigateByUrl('/');
   }
 }

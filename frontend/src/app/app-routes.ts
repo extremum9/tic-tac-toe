@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import HomePage from './home/home-page';
 import { authGuard } from './auth/auth-guard';
+import { abortMatchGuard } from './match/abort-match-guard';
 
 const APP_ROUTES: Routes = [
   {
@@ -22,7 +23,8 @@ const APP_ROUTES: Routes = [
   {
     path: 'match/:id',
     loadComponent: () => import('./match/match-page'),
-    canActivate: [authGuard({ loggedIn: true, otherwise: '/login' })]
+    canActivate: [authGuard({ loggedIn: true, otherwise: '/login' })],
+    canDeactivate: [abortMatchGuard]
   }
 ];
 
