@@ -148,6 +148,31 @@ const checkActiveMatch = ({ socket, user }: { socket: Socket; user: User }) => {
   };
 };
 
+const sendMessage = ({ io, user }: { io: Server; user: User }) => {
+  return async (text: string) => {
+    let trimmedText: string;
+    if (!text || !(trimmedText = text.trim())) {
+      return;
+    }
+
+    const match = await matchStore.getByUserId(user.id);
+    if (!match) {
+      return;
+    }
+
+    const message = {
+      senderId: user.id,
+      text: trimmedText,
+      timestamp: Date.now()
+    };
+
+    match.messages.push(message);
+    await matchStore.update(match);
+
+    io.to(match.id).emit('match:chat_message', message);
+  };
+};
+
 export default {
   search: searchMatch,
   move,
@@ -156,5 +181,6 @@ export default {
   cancel: cancelMatch,
   leave: leaveMatch,
   abort: abortMatch,
-  checkActive: checkActiveMatch
+  checkActive: checkActiveMatch,
+  sendMessage
 };
