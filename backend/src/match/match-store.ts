@@ -6,11 +6,17 @@ import type { User } from '../user/user-model';
 
 export type Mark = 'X' | 'O';
 
+export type Board = (Mark | null)[];
+
+export type Message = {
+  senderId: string;
+  text: string;
+  timestamp: number;
+};
+
 export type Player = User & {
   mark: Mark;
 };
-
-export type Board = (Mark | null)[];
 
 export type Round = {
   number: number;
@@ -28,6 +34,7 @@ export type Match = {
   round: Round;
   rematchRequests: string[];
   rematchExpiresAt: number | null;
+  messages: Message[];
 };
 
 const BOARD_SIZE = 9;
@@ -51,7 +58,8 @@ const createMatch = async (userA: User, userB: User): Promise<Match> => {
     players: [playerA, playerB],
     round,
     rematchRequests: [],
-    rematchExpiresAt: null
+    rematchExpiresAt: null,
+    messages: []
   };
 
   await redisClient.set(`match:${id}`, JSON.stringify(match));
