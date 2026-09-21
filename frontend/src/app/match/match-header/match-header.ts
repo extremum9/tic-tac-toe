@@ -7,8 +7,8 @@ import { Player } from '../match-service';
   template: `
     <div class="grid grid-cols-3 items-center gap-4">
       <div
-        class="flex flex-col items-center p-2 border text-lg rounded-lg"
-        [class.border-fuchsia-500]="myTurn()"
+        class="flex flex-col items-center p-2 border border-transparent text-lg rounded-lg"
+        [class.border-fuchsia-500!]="myTurn()"
       >
         <span>You</span>
         <span class="text-red-700 font-bold">{{ me().mark }}</span>
@@ -17,8 +17,8 @@ import { Player } from '../match-service';
       <span class="justify-self-center text-lg text-gray-400">VS</span>
 
       <div
-        class="flex flex-col items-center p-2 border-gray-200 text-lg rounded-lg"
-        [class.border-fuchsia-500]="!myTurn()"
+        class="flex flex-col items-center p-2 border border-transparent text-lg rounded-lg"
+        [class.border-fuchsia-500!]="!myTurn()"
       >
         <span>{{ opponent().username }}</span>
         <span class="text-blue-700 font-bold">{{ opponent().mark }}</span>
