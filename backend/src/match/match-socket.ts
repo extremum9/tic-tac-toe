@@ -169,7 +169,7 @@ const sendMessage = ({ io, user }: { io: Server; user: User }) => {
     match.messages.push(message);
     await matchStore.update(match);
 
-    io.to(match.id).emit('match:chat_message', message);
+    io.to(match.id).emit('match:updated', match);
   };
 };
 

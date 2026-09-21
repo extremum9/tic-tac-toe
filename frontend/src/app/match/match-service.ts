@@ -7,11 +7,11 @@ import { SnackBar } from '../snack-bar/snack-bar';
 
 export type Mark = 'X' | 'O';
 
+export type Board = (Mark | null)[];
+
 export type Player = User & {
   mark: Mark;
 };
-
-export type Board = (Mark | null)[];
 
 export type Round = {
   number: number;
@@ -23,12 +23,19 @@ export type Round = {
   turnExpiresAt: number | null;
 };
 
+export type Message = {
+  senderId: string;
+  text: string;
+  timestamp: number;
+};
+
 export type Match = {
   id: string;
   players: Player[];
   round: Round;
   rematchRequests: string[];
   rematchExpiresAt: number | null;
+  messages: Message[];
 };
 
 @Injectable({ providedIn: 'root' })
@@ -98,6 +105,10 @@ export class MatchService {
 
   public checkActive(): void {
     this.socketService.emit('match:check_active');
+  }
+
+  public sendMessage(message: string): void {
+    this.socketService.emit('match:send_message', message);
   }
 
   private clear(): void {
