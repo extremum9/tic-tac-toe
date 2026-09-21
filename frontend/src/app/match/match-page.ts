@@ -27,6 +27,7 @@ import { AuthService } from '../auth/auth-service';
 
 import { Match, MatchService, Player } from './match-service';
 import { MatchHeader } from './match-header/match-header';
+import { MatchChat } from './match-chat/match-chat';
 
 type ViewModel = {
   match: Match;
@@ -41,32 +42,47 @@ const REMATCH_DURATION_S = 10;
 
 @Component({
   template: `
-    <div class="grid place-content-center container">
+    <div class="container flex place-content-center gap-16">
       @if (viewModel(); as vm) {
-        <ttt-match-header [me]="vm.me" [opponent]="vm.opponent" [myTurn]="vm.myTurn" />
+        <div class="flex flex-col">
+          <ttt-match-header
+            class="mb-4"
+            [me]="vm.me"
+            [opponent]="vm.opponent"
+            [myTurn]="vm.myTurn"
+          />
+          <mat-progress-bar class="mb-8" mode="determinate" [value]="turnTimerProgress()" />
 
-        <mat-progress-bar class="max-w-sm mb-8" mode="determinate" [value]="turnTimerProgress()" />
+          <div class="grid grid-cols-3 grid-rows-3 gap-2 w-72 h-72 mb-8">
+            @for (cell of vm.match.round.board; track $index) {
+              <button
+                class="grid place-content-center border border-white/10 rounded-lg text-5xl font-medium cursor-pointer transition-[background-color] duration-200 hover:bg-white/5 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                [class.text-red-700]="cell === vm.me.mark"
+                [class.text-blue-700]="cell === vm.opponent.mark"
+                type="button"
+                [disabled]="cell !== null || !vm.myTurn || vm.match.round.status !== 'playing'"
+                (click)="move($index)"
+              >
+                {{ cell }}
+              </button>
+            }
+          </div>
 
-        <div class="grid grid-cols-3 grid-rows-3 gap-2 w-72 h-72 mb-8">
-          @for (cell of vm.match.round.board; track $index) {
-            <button
-              class="grid place-content-center border border-gray-700 rounded-lg text-5xl font-medium cursor-pointer transition-[background-color] duration-200 hover:bg-gray-800 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-              [class.text-blue-600]="cell === vm.me.mark"
-              [class.text-red-600]="cell === vm.opponent.mark"
-              type="button"
-              [disabled]="cell !== null || !vm.myTurn || vm.match.round.status !== 'playing'"
-              (click)="move($index)"
-            >
-              {{ cell }}
+          @if (vm.match.round.status === 'playing') {
+            <button class="self-center error" matButton="filled" (click)="abort()">
+              Abort game
             </button>
           }
         </div>
 
-        @if (vm.match.round.status === 'playing') {
-          <button class="justify-self-center error" matButton="filled" (click)="abort()">
-            Abort game
-          </button>
-        }
+        <div class="w-full max-w-xs">
+          <ttt-match-chat
+            [messages]="vm.match.messages"
+            [me]="vm.me"
+            [opponent]="vm.opponent"
+            (sent)="sendMessage($event)"
+          />
+        </div>
 
         <ng-template #gameOverDialogTemplate>
           <h2 class="text-center" matDialogTitle>
@@ -109,7 +125,8 @@ const REMATCH_DURATION_S = 10;
     MatDialogActions,
     MatIcon,
     MatButton,
-    MatchHeader
+    MatchHeader,
+    MatchChat
   ]
 })
 export default class MatchPage implements OnInit, OnDestroy {
@@ -228,5 +245,9 @@ export default class MatchPage implements OnInit, OnDestroy {
 
   protected abort(): void {
     this.router.navigateByUrl('/');
+  }
+
+  protected sendMessage(message: string): void {
+    this.matchService.sendMessage(message);
   }
 }

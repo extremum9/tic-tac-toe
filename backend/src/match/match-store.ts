@@ -8,12 +8,6 @@ export type Mark = 'X' | 'O';
 
 export type Board = (Mark | null)[];
 
-export type Message = {
-  senderId: string;
-  text: string;
-  timestamp: number;
-};
-
 export type Player = User & {
   mark: Mark;
 };
@@ -26,6 +20,12 @@ export type Round = {
   winnerId: string | null;
   draw: boolean;
   turnExpiresAt: number | null;
+};
+
+export type Message = {
+  senderId: string;
+  text: string;
+  timestamp: number;
 };
 
 export type Match = {
