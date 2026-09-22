@@ -4,6 +4,7 @@ import { signal } from '@angular/core';
 import { page } from 'vitest/browser';
 
 import { AuthService, User } from '../auth/auth-service';
+import { MatchService } from '../match/match-service';
 
 import HomePage from './home-page';
 
@@ -14,6 +15,10 @@ describe(`${HomePage.name}`, () => {
     const mockAuthService: Pick<AuthService, 'currentUser'> = {
       currentUser
     };
+    const mockMatchService: Pick<MatchService, 'search' | 'cancel'> = {
+      search: vi.fn().mockName('MatchService.search'),
+      cancel: vi.fn().mockName('MatchService.cancel')
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -21,6 +26,10 @@ describe(`${HomePage.name}`, () => {
         {
           provide: AuthService,
           useValue: mockAuthService
+        },
+        {
+          provide: MatchService,
+          useValue: mockMatchService
         }
       ]
     });
@@ -28,37 +37,61 @@ describe(`${HomePage.name}`, () => {
 
     const loginLink = page.getByRole('link', { name: 'Login' });
     const registerLink = page.getByRole('link', { name: 'Register' });
-    const roomsLink = page.getByRole('link', { name: 'Rooms' });
+    const playButton = page.getByRole('button', { name: 'Play online' });
+    const cancelButton = page.getByRole('button', { name: 'Cancel' });
+    const spinner = page.getByCss('mat-spinner');
 
-    return { currentUser, loginLink, registerLink, roomsLink };
+    return {
+      currentUser,
+      loginLink,
+      registerLink,
+      playButton,
+      cancelButton,
+      spinner,
+      mockMatchService
+    };
   };
 
-  it('should display title and description', async () => {
-    await setup();
-
-    await expect.element(page.getByRole('heading', { level: 1, name: 'TicTacToe' })).toBeVisible();
-    await expect
-      .element(page.getByRole('paragraph', { hasText: 'The classic game' }))
-      .toBeVisible();
-  });
-
   it('should display login and register links if user is not logged in', async () => {
-    const { loginLink, registerLink, roomsLink } = await setup();
+    const { loginLink, registerLink } = await setup();
 
     await expect.element(loginLink).toBeVisible();
     await expect.element(loginLink).toHaveAttribute('href', '/login');
     await expect.element(registerLink).toBeVisible();
     await expect.element(registerLink).toHaveAttribute('href', '/register');
-    await expect.element(roomsLink).not.toBeInTheDocument();
   });
 
-  it('should display only link to rooms page if user is logged in', async () => {
-    const { currentUser, loginLink, registerLink, roomsLink } = await setup();
+  it('should display button to play if user is logged in', async () => {
+    const { currentUser, loginLink, registerLink, playButton } = await setup();
     currentUser.set({} as User);
 
-    await expect.element(roomsLink).toBeVisible();
-    await expect.element(roomsLink).toHaveAttribute('href', '/rooms');
     await expect.element(loginLink).not.toBeInTheDocument();
     await expect.element(registerLink).not.toBeInTheDocument();
+    await expect.element(playButton).toBeVisible();
+  });
+
+  it('should call matchService.search when play button is clicked', async () => {
+    const { currentUser, playButton, cancelButton, spinner, mockMatchService } = await setup();
+    currentUser.set({} as User);
+
+    await playButton.click();
+
+    expect(mockMatchService.search).toHaveBeenCalled();
+    await expect.element(playButton).not.toBeInTheDocument();
+    await expect.element(spinner).toBeVisible();
+    await expect.element(page.getByText('Searching for an opponent')).toBeVisible();
+    await expect.element(cancelButton).toBeVisible();
+  });
+
+  it('should call matchService.cancel when cancel button is clicked', async () => {
+    const { currentUser, playButton, cancelButton, mockMatchService } = await setup();
+    currentUser.set({} as User);
+
+    await playButton.click();
+    await cancelButton.click();
+
+    expect(mockMatchService.cancel).toHaveBeenCalled();
+    await expect.element(cancelButton).not.toBeInTheDocument();
+    await expect.element(playButton).toBeVisible();
   });
 });

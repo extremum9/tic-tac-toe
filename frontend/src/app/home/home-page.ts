@@ -15,8 +15,7 @@ import { MatchService } from '../match/match-service';
           <div class="grid place-items-center">
             @if (searching()) {
               <mat-spinner class="mb-4" [diameter]="50" />
-              <p class="mb-2 text-lg">Searching for an opponent...</p>
-              <p class="mb-6 text-gray-500">Estimated wait: ~5s</p>
+              <p class="mb-6 text-lg">Searching for an opponent...</p>
               <button matButton="outlined" (click)="cancel()">Cancel</button>
             } @else {
               <h1 class="mb-2 text-4xl font-medium">👋 Welcome back, {{ user.username }}</h1>
