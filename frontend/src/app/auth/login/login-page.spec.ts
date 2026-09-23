@@ -32,19 +32,19 @@ describe(`${LoginPage.name}`, () => {
     });
     TestBed.createComponent(LoginPage);
 
-    const getUsernameInput = () => page.getByLabelText('Username');
-    const getPasswordInput = () => page.getByLabelText('Password');
-    const getValidationErrorMessage = () => page.getByCss('mat-error');
-    const getSubmitButton = () => page.getByRole('button', { name: 'Login' });
+    const usernameInput = page.getByLabelText('Username');
+    const passwordInput = page.getByLabelText('Password');
+    const validationErrorMessage = page.getByCss('mat-error');
+    const submitButton = page.getByRole('button', { name: 'Login' });
 
     return {
       mockCredentials,
       mockAuthService,
       login$,
-      getUsernameInput,
-      getPasswordInput,
-      getValidationErrorMessage,
-      getSubmitButton
+      usernameInput,
+      passwordInput,
+      validationErrorMessage,
+      submitButton
     };
   };
 
@@ -57,57 +57,50 @@ describe(`${LoginPage.name}`, () => {
   });
 
   it('should display validation error messages if fields are touched and invalid', async () => {
-    const { getUsernameInput, getPasswordInput, getValidationErrorMessage } = await setup();
+    const { usernameInput, passwordInput, validationErrorMessage } = await setup();
 
-    const usernameInput = getUsernameInput();
     await expect.element(usernameInput).toBeVisible();
 
     await usernameInput.fill('');
     await userEvent.tab();
 
-    await expect.element(getValidationErrorMessage()).toHaveTextContent('Username is required');
+    await expect.element(validationErrorMessage).toHaveTextContent('Username is required');
 
     await usernameInput.fill('ab');
 
     await expect
-      .element(getValidationErrorMessage().nth(0))
+      .element(validationErrorMessage.nth(0))
       .toHaveTextContent('Username must be at least 3 characters long');
 
     await usernameInput.fill('abc');
 
-    const passwordInput = getPasswordInput();
     await expect.element(passwordInput).toBeVisible();
     await expect.element(passwordInput).toHaveAttribute('type', 'password');
 
     await passwordInput.fill('');
     await userEvent.tab();
 
-    await expect.element(getValidationErrorMessage()).toHaveTextContent('Password is required');
+    await expect.element(validationErrorMessage).toHaveTextContent('Password is required');
 
     await passwordInput.fill('1234');
 
     await expect
-      .element(getValidationErrorMessage())
+      .element(validationErrorMessage)
       .toHaveTextContent('Password must be at least 8 characters long');
   });
 
   it('should display validation error messages on submit if form is invalid', async () => {
-    const { mockAuthService, getValidationErrorMessage, getSubmitButton } = await setup();
-    const submitButton = getSubmitButton();
+    const { mockAuthService, validationErrorMessage, submitButton } = await setup();
     await expect.element(submitButton).toBeVisible();
 
     await submitButton.click();
 
-    await expect
-      .element(getValidationErrorMessage().nth(0))
-      .toHaveTextContent('Username is required');
-    await expect
-      .element(getValidationErrorMessage().nth(1))
-      .toHaveTextContent('Password is required');
+    await expect.element(validationErrorMessage.nth(0)).toHaveTextContent('Username is required');
+    await expect.element(validationErrorMessage.nth(1)).toHaveTextContent('Password is required');
     expect(mockAuthService.login).not.toHaveBeenCalled();
   });
 
-  it('should display link to registration page', async () => {
+  it('should display register link', async () => {
     await setup();
     const registerLink = page.getByRole('link', { name: 'Register' });
 
@@ -116,21 +109,15 @@ describe(`${LoginPage.name}`, () => {
   });
 
   it('should call authService.login and redirect on success', async () => {
-    const {
-      mockCredentials,
-      mockAuthService,
-      login$,
-      getUsernameInput,
-      getPasswordInput,
-      getSubmitButton
-    } = await setup();
+    const { mockCredentials, mockAuthService, login$, usernameInput, passwordInput, submitButton } =
+      await setup();
     const navigateByUrlSpy = vi
       .spyOn(TestBed.inject(Router), 'navigateByUrl')
       .mockResolvedValue(true);
 
-    await getUsernameInput().fill(mockCredentials.username);
-    await getPasswordInput().fill(mockCredentials.password);
-    await getSubmitButton().click();
+    await usernameInput.fill(mockCredentials.username);
+    await passwordInput.fill(mockCredentials.password);
+    await submitButton.click();
 
     expect(mockAuthService.login).toHaveBeenCalledWith(mockCredentials);
 
@@ -140,22 +127,15 @@ describe(`${LoginPage.name}`, () => {
   });
 
   it('should call authService.login and display error message on failure', async () => {
-    const {
-      mockCredentials,
-      mockAuthService,
-      login$,
-      getUsernameInput,
-      getPasswordInput,
-      getSubmitButton
-    } = await setup();
+    const { mockCredentials, mockAuthService, login$, usernameInput, passwordInput, submitButton } =
+      await setup();
 
     const errorMessage = page.getByText('The email or password is incorrect');
     await expect.element(errorMessage).not.toBeInTheDocument();
 
-    await getUsernameInput().fill(mockCredentials.username);
-    await getPasswordInput().fill(mockCredentials.password);
+    await usernameInput.fill(mockCredentials.username);
+    await passwordInput.fill(mockCredentials.password);
 
-    const submitButton = getSubmitButton();
     await submitButton.click();
 
     await expect.element(submitButton.getByCss('mat-spinner')).toBeVisible();

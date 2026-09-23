@@ -41,16 +41,16 @@ describe(`${App.name}`, () => {
     });
     TestBed.createComponent(App);
 
-    const getRouterOutlet = () => page.getByCss('router-outlet');
-    const getSpinner = () => page.getByCss('mat-spinner');
+    const routerOutlet = page.getByCss('router-outlet');
+    const spinner = page.getByCss('mat-spinner');
 
     return {
       mockUser,
       currentUser,
       mockAuthService,
       mockMatchService,
-      getRouterOutlet,
-      getSpinner
+      routerOutlet,
+      spinner
     };
   };
 
@@ -62,34 +62,26 @@ describe(`${App.name}`, () => {
   });
 
   it('should display top bar and spinner if user is undefined', async () => {
-    const { getRouterOutlet, getSpinner } = await setup();
+    const { routerOutlet, spinner } = await setup();
 
-    const topbar = page.getByCss('ttt-top-bar');
-    await expect.element(topbar).toBeVisible();
-
-    await expect.element(getSpinner()).toBeVisible();
-
-    const routerOutlet = getRouterOutlet();
+    await expect.element(page.getByCss('ttt-top-bar')).toBeVisible();
+    await expect.element(spinner).toBeVisible();
     await expect.element(routerOutlet).not.toBeInTheDocument();
   });
 
-  it('should display router outlet and hide spinner if user is loaded', async () => {
-    const { mockUser, currentUser, getRouterOutlet, getSpinner } = await setup();
+  it('should display router outlet and hide spinner if user is logged in', async () => {
+    const { mockUser, currentUser, routerOutlet, spinner } = await setup();
     currentUser.set(mockUser);
 
-    await expect.element(getSpinner()).not.toBeInTheDocument();
-
-    const routerOutlet = getRouterOutlet();
+    await expect.element(spinner).not.toBeInTheDocument();
     await expect.element(routerOutlet).toBeInTheDocument();
   });
 
-  it('should display router outlet and hide spinner if user is null', async () => {
-    const { currentUser, getRouterOutlet, getSpinner } = await setup();
+  it('should display router outlet and hide spinner if user is not logged in', async () => {
+    const { currentUser, routerOutlet, spinner } = await setup();
     currentUser.set(null);
 
-    await expect.element(getSpinner()).not.toBeInTheDocument();
-
-    const routerOutlet = getRouterOutlet();
+    await expect.element(spinner).not.toBeInTheDocument();
     await expect.element(routerOutlet).toBeInTheDocument();
   });
 });
