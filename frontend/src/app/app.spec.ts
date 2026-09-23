@@ -9,6 +9,7 @@ import { App } from './app';
 import { AuthService, User } from './auth/auth-service';
 import { createMockUser } from './test-data';
 import { provideDisabledAnimations } from './providers';
+import { MatchService } from './match/match-service';
 
 describe(`${App.name}`, () => {
   const setup = async () => {
@@ -20,6 +21,9 @@ describe(`${App.name}`, () => {
         currentUser,
         getUser: vi.fn().mockName('AuthService.getUser').mockReturnValue(of())
       };
+    const mockMatchService: Pick<Mocked<MatchService>, 'checkActive'> = {
+      checkActive: vi.fn().mockName('MatchService.checkActive')
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -28,6 +32,10 @@ describe(`${App.name}`, () => {
         {
           provide: AuthService,
           useValue: mockAuthService
+        },
+        {
+          provide: MatchService,
+          useValue: mockMatchService
         }
       ]
     });
@@ -36,13 +44,21 @@ describe(`${App.name}`, () => {
     const getRouterOutlet = () => page.getByCss('router-outlet');
     const getSpinner = () => page.getByCss('mat-spinner');
 
-    return { mockUser, currentUser, mockAuthService, getRouterOutlet, getSpinner };
+    return {
+      mockUser,
+      currentUser,
+      mockAuthService,
+      mockMatchService,
+      getRouterOutlet,
+      getSpinner
+    };
   };
 
-  it('should call authService.getUser on initialization', async () => {
-    const { mockAuthService } = await setup();
+  it('should call authService.getUser and matchService.checkActive on startup', async () => {
+    const { mockAuthService, mockMatchService } = await setup();
 
     expect(mockAuthService.getUser).toHaveBeenCalledOnce();
+    expect(mockMatchService.checkActive).toHaveBeenCalledOnce();
   });
 
   it('should display top bar and spinner if user is undefined', async () => {

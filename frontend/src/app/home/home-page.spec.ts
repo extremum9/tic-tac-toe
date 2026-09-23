@@ -39,6 +39,7 @@ describe(`${HomePage.name}`, () => {
     const registerLink = page.getByRole('link', { name: 'Register' });
     const playButton = page.getByRole('button', { name: 'Play online' });
     const cancelButton = page.getByRole('button', { name: 'Cancel' });
+    const searchingText = page.getByText('Searching for an opponent');
     const spinner = page.getByCss('mat-spinner');
 
     return {
@@ -47,6 +48,7 @@ describe(`${HomePage.name}`, () => {
       registerLink,
       playButton,
       cancelButton,
+      searchingText,
       spinner,
       mockMatchService
     };
@@ -61,36 +63,46 @@ describe(`${HomePage.name}`, () => {
     await expect.element(registerLink).toHaveAttribute('href', '/register');
   });
 
-  it('should display button to play if user is logged in', async () => {
+  it('should display title and play button if user is logged in', async () => {
     const { currentUser, loginLink, registerLink, playButton } = await setup();
-    currentUser.set({} as User);
+    const mockUsername = 'foo';
+    currentUser.set({ username: mockUsername } as User);
 
     await expect.element(loginLink).not.toBeInTheDocument();
     await expect.element(registerLink).not.toBeInTheDocument();
+
+    const title = page.getByRole('heading', { level: 1 });
+    await expect.element(title).toBeVisible();
+    await expect.element(title).toHaveTextContent('Welcome back');
+    await expect.element(title).toHaveTextContent(mockUsername);
+
     await expect.element(playButton).toBeVisible();
   });
 
   it('should call matchService.search when play button is clicked', async () => {
-    const { currentUser, playButton, cancelButton, spinner, mockMatchService } = await setup();
+    const { currentUser, playButton, cancelButton, searchingText, spinner, mockMatchService } =
+      await setup();
     currentUser.set({} as User);
 
     await playButton.click();
 
-    expect(mockMatchService.search).toHaveBeenCalled();
+    expect(mockMatchService.search).toHaveBeenCalledOnce();
     await expect.element(playButton).not.toBeInTheDocument();
     await expect.element(spinner).toBeVisible();
-    await expect.element(page.getByText('Searching for an opponent')).toBeVisible();
+    await expect.element(searchingText).toBeVisible();
     await expect.element(cancelButton).toBeVisible();
   });
 
   it('should call matchService.cancel when cancel button is clicked', async () => {
-    const { currentUser, playButton, cancelButton, mockMatchService } = await setup();
+    const { currentUser, playButton, cancelButton, searchingText, mockMatchService } =
+      await setup();
     currentUser.set({} as User);
 
     await playButton.click();
     await cancelButton.click();
 
-    expect(mockMatchService.cancel).toHaveBeenCalled();
+    expect(mockMatchService.cancel).toHaveBeenCalledOnce();
+    await expect.element(searchingText).not.toBeInTheDocument();
     await expect.element(cancelButton).not.toBeInTheDocument();
     await expect.element(playButton).toBeVisible();
   });
