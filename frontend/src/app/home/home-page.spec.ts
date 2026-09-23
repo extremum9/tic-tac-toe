@@ -79,7 +79,7 @@ describe(`${HomePage.name}`, () => {
     await expect.element(playButton).toBeVisible();
   });
 
-  it('should call matchService.search when play button is clicked', async () => {
+  it('should call matchService.search when clicking play button', async () => {
     const { currentUser, playButton, cancelButton, searchingText, spinner, mockMatchService } =
       await setup();
     currentUser.set({} as User);
@@ -93,7 +93,7 @@ describe(`${HomePage.name}`, () => {
     await expect.element(cancelButton).toBeVisible();
   });
 
-  it('should call matchService.cancel when cancel button is clicked', async () => {
+  it('should call matchService.cancel when clicking cancel button', async () => {
     const { currentUser, playButton, cancelButton, searchingText, mockMatchService } =
       await setup();
     currentUser.set({} as User);
