@@ -66,7 +66,7 @@ describe(`${TopBar.name}`, () => {
     await expect.element(logoutButton).toBeVisible();
   });
 
-  it('should call authService.logout and navigate to home when logout button is clicked', async () => {
+  it('should call authService.logout and navigate to home when clicking logout button', async () => {
     const { currentUser, mockUser, logoutButton, mockAuthService } = await setup();
     const router = TestBed.inject(Router);
     vi.spyOn(router, 'navigateByUrl');

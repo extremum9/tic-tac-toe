@@ -7,7 +7,7 @@ import {
 } from '@angular/material/dialog';
 import { MatButton } from '@angular/material/button';
 
-type ConfirmDialogData = {
+export type ConfirmDialogData = {
   confirmText?: string;
 };
 
