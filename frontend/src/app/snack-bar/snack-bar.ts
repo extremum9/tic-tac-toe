@@ -12,9 +12,9 @@ export class SnackBar {
     duration: 3000
   };
 
-  public showWarn(message: string): void {
+  public showWarning(message: string): void {
     this.snackBar.open(message, '', {
-      panelClass: 'snackbar-warn',
+      panelClass: 'snackbar-warning',
       ...this.config
     });
   }
