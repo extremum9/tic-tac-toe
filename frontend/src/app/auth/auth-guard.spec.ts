@@ -8,11 +8,13 @@ import { authGuard } from './auth-guard';
 import { AuthService, User } from './auth-service';
 
 @Component({
+  selector: 'ttt-protected',
   template: '<h1>Protected Page</h1>'
 })
 class Protected {}
 
 @Component({
+  selector: 'ttt-login',
   template: '<h1>Login Page</h1>'
 })
 class Login {}
@@ -47,41 +49,41 @@ describe(`${authGuard.name}`, () => {
     });
     const harness = await RouterTestingHarness.create();
 
-    const getLoginPageTitle = () => page.getByRole('heading', { name: 'Login Page' });
-    const getProtectedPageTitle = () => page.getByRole('heading', { name: 'Protected Page' });
+    const loginPageTitle = page.getByRole('heading', { name: 'Login Page' });
+    const protectedPageTitle = page.getByRole('heading', { name: 'Protected Page' });
 
-    return { currentUser, harness, getLoginPageTitle, getProtectedPageTitle };
+    return { currentUser, harness, loginPageTitle, protectedPageTitle };
   };
 
   it('should allow navigation to login page if user is not logged in', async () => {
-    const { harness, getLoginPageTitle } = await setup();
+    const { harness, loginPageTitle } = await setup();
     await harness.navigateByUrl('/login', Login);
 
-    await expect.element(getLoginPageTitle()).toBeVisible();
+    await expect.element(loginPageTitle).toBeVisible();
   });
 
   it('should redirect to login page if user is not logged in', async () => {
-    const { harness, getLoginPageTitle } = await setup();
+    const { harness, loginPageTitle } = await setup();
     await harness.navigateByUrl('/protected', Login);
 
-    await expect.element(getLoginPageTitle()).toBeVisible();
+    await expect.element(loginPageTitle).toBeVisible();
   });
 
   it('should allow navigation to protected page if user is logged in', async () => {
-    const { currentUser, harness, getProtectedPageTitle } = await setup();
+    const { currentUser, harness, protectedPageTitle } = await setup();
     currentUser.set({} as User);
 
     await harness.navigateByUrl('/protected', Protected);
 
-    await expect.element(getProtectedPageTitle()).toBeVisible();
+    await expect.element(protectedPageTitle).toBeVisible();
   });
 
   it('should redirect to protected page if user is logged in', async () => {
-    const { currentUser, harness, getProtectedPageTitle } = await setup();
+    const { currentUser, harness, protectedPageTitle } = await setup();
     currentUser.set({} as User);
 
     await harness.navigateByUrl('/login', Protected);
 
-    await expect.element(getProtectedPageTitle()).toBeVisible();
+    await expect.element(protectedPageTitle).toBeVisible();
   });
 });
