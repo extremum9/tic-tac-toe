@@ -65,11 +65,11 @@ export class MatchService {
     this.socketService.on('match:closed').subscribe(() => this.clear());
     this.socketService.on<{ username: string }>('match:opponent_left').subscribe((opponent) => {
       this.clear();
-      this.snackBar.showWarn(`${opponent.username} left the game.`);
+      this.snackBar.showWarning(`${opponent.username} left the game.`);
     });
     this.socketService.on<{ username: string }>('match:opponent_aborted').subscribe((opponent) => {
       this.clear();
-      this.snackBar.showWarn(`${opponent.username} aborted the game.`);
+      this.snackBar.showWarning(`${opponent.username} aborted the game.`);
     });
   }
 

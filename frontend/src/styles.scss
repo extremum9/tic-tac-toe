@@ -66,7 +66,7 @@ button[matButton='filled'].error {
   );
 }
 
-.snackbar-warn {
+.snackbar-warning {
   @include mat.snack-bar-overrides(
     (
       container-color: var(--color-yellow-800),
