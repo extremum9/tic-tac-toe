@@ -57,6 +57,7 @@ const move = ({ io, user }: { io: Server; user: User }) => {
       if (draw) {
         round.draw = true;
       } else {
+        currentPlayer.score += 1;
         round.winnerId = user.id;
       }
       await matchStore.update(match);
