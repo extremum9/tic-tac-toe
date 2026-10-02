@@ -10,10 +10,10 @@ export type Board = (Mark | null)[];
 
 export type Player = User & {
   mark: Mark;
+  score: number;
 };
 
 export type Round = {
-  number: number;
   board: Board;
   currentPlayerId: string;
   status: 'playing' | 'finished';
@@ -42,10 +42,9 @@ const BOARD_SIZE = 9;
 const createMatch = async (userA: User, userB: User): Promise<Match> => {
   const id = crypto.randomUUID();
   const playerATurn = Math.random() >= 0.5;
-  const playerA: Player = { ...userA, mark: playerATurn ? 'X' : 'O' };
-  const playerB: Player = { ...userB, mark: playerATurn ? 'O' : 'X' };
+  const playerA: Player = { ...userA, mark: playerATurn ? 'X' : 'O', score: 0 };
+  const playerB: Player = { ...userB, mark: playerATurn ? 'O' : 'X', score: 0 };
   const round: Round = {
-    number: 1,
     board: Array(BOARD_SIZE).fill(null),
     currentPlayerId: playerATurn ? playerA.id : playerB.id,
     winnerId: null,
@@ -94,7 +93,6 @@ const resetForRematch = async (match: Match): Promise<Match> => {
 
   const currentPlayer = playerA.mark === 'X' ? playerA : playerB;
   match.round = {
-    number: match.round.number + 1,
     board: Array(BOARD_SIZE).fill(null),
     currentPlayerId: currentPlayer.id,
     winnerId: null,
