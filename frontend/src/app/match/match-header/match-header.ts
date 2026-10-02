@@ -14,7 +14,14 @@ import { Player } from '../match-service';
         <span class="text-red-700 font-bold">{{ me().mark }}</span>
       </div>
 
-      <span class="justify-self-center text-lg text-gray-400">VS</span>
+      <div class="flex flex-col items-center justify-center">
+        <span class="mb-1 text-xs uppercase tracking-widest">Score</span>
+        <div class="flex items-center gap-x-2 text-2xl font-bold">
+          <span>{{ me().score }}</span>
+          <span class="text-lg">-</span>
+          <span>{{ opponent().score }}</span>
+        </div>
+      </div>
 
       <div
         class="flex flex-col items-center p-2 border border-transparent text-lg rounded-lg"

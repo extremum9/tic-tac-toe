@@ -11,10 +11,10 @@ export type Board = (Mark | null)[];
 
 export type Player = User & {
   mark: Mark;
+  score: number;
 };
 
 export type Round = {
-  number: number;
   board: Board;
   currentPlayerId: string;
   status: 'playing' | 'finished';
