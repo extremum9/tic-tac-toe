@@ -95,7 +95,7 @@ const resetForRematch = async (match: Match): Promise<Match> => {
 
   await updateMatch(updatedMatch);
 
-  return match;
+  return updatedMatch;
 };
 
 const deleteMatch = async (match: Match): Promise<void> => {
