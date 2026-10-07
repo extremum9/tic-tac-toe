@@ -1,6 +1,6 @@
 import redisClient from '../redis-client';
 
-import { getTurnExpiration } from './timers';
+import { getTurnExpirationTimestamp } from './timers';
 
 import type { User } from '../user/user-model';
 
@@ -13,15 +13,6 @@ export type Player = User & {
   score: number;
 };
 
-export type Round = {
-  board: Board;
-  currentPlayerId: string;
-  status: 'playing' | 'finished';
-  winnerId: string | null;
-  draw: boolean;
-  turnExpiresAt: number | null;
-};
-
 export type Message = {
   senderId: string;
   text: string;
@@ -31,9 +22,13 @@ export type Message = {
 export type Match = {
   id: string;
   players: Player[];
-  round: Round;
+  board: Board;
+  currentPlayerId: string;
+  status: 'playing' | 'finished';
+  winnerId: string | null;
+  draw: boolean;
+  timerExpiresAt: number;
   rematchRequests: string[];
-  rematchExpiresAt: number | null;
   messages: Message[];
 };
 
@@ -44,20 +39,16 @@ const createMatch = async (userA: User, userB: User): Promise<Match> => {
   const playerATurn = Math.random() >= 0.5;
   const playerA: Player = { ...userA, mark: playerATurn ? 'X' : 'O', score: 0 };
   const playerB: Player = { ...userB, mark: playerATurn ? 'O' : 'X', score: 0 };
-  const round: Round = {
+  const match: Match = {
+    id,
+    players: [playerA, playerB],
     board: Array(BOARD_SIZE).fill(null),
     currentPlayerId: playerATurn ? playerA.id : playerB.id,
     winnerId: null,
     status: 'playing',
     draw: false,
-    turnExpiresAt: getTurnExpiration()
-  };
-  const match: Match = {
-    id,
-    players: [playerA, playerB],
-    round,
+    timerExpiresAt: getTurnExpirationTimestamp(),
     rematchRequests: [],
-    rematchExpiresAt: null,
     messages: []
   };
 
@@ -85,25 +76,24 @@ const updateMatch = async (match: Match): Promise<void> => {
 };
 
 const resetForRematch = async (match: Match): Promise<Match> => {
-  const playerA = match.players[0]!;
-  const playerB = match.players[1]!;
-  const tempMark = playerA.mark;
-  playerA.mark = playerB.mark;
-  playerB.mark = tempMark;
-
-  const currentPlayer = playerA.mark === 'X' ? playerA : playerB;
-  match.round = {
+  const players = match.players.map((player) => ({
+    ...player,
+    mark: player.mark === 'X' ? 'O' : 'X'
+  })) as Player[];
+  const currentPlayerId = players.find((player) => player.mark === 'X')!.id;
+  const updatedMatch: Match = {
+    ...match,
+    players,
     board: Array(BOARD_SIZE).fill(null),
-    currentPlayerId: currentPlayer.id,
+    currentPlayerId,
     winnerId: null,
     status: 'playing',
     draw: false,
-    turnExpiresAt: getTurnExpiration()
+    timerExpiresAt: getTurnExpirationTimestamp(),
+    rematchRequests: []
   };
-  match.rematchRequests = [];
-  match.rematchExpiresAt = null;
 
-  await updateMatch(match);
+  await updateMatch(updatedMatch);
 
   return match;
 };
@@ -120,6 +110,7 @@ const deleteUser = async (userId: string): Promise<void> => {
 
 export default {
   create: createMatch,
+  get: getMatch,
   getByUserId: getMatchByUserId,
   update: updateMatch,
   resetForRematch,

@@ -1,43 +1,39 @@
-import matchStore, { type Match } from './match-store';
+import matchStore from './match-store';
 
 import type { Server } from 'socket.io';
 
 const TURN_DURATION_MS = 30_000;
 const REMATCH_DURATION_MS = 10_000;
-const LATENCY_GRACE_MS = 300;
-
-export const getTurnExpiration = () => Date.now() + TURN_DURATION_MS + LATENCY_GRACE_MS;
-export const getRematchExpiration = () => Date.now() + REMATCH_DURATION_MS + LATENCY_GRACE_MS;
 
 const timers = new Map<string, NodeJS.Timeout>();
 
-export const startRematchTimer = ({ io, match }: { io: Server; match: Match }) => {
-  const { id: matchId, rematchExpiresAt } = match;
+export const getTurnExpirationTimestamp = () => Date.now() + TURN_DURATION_MS;
+export const getRematchExpirationTimestamp = () => Date.now() + REMATCH_DURATION_MS;
+
+export const startRematchTimer = ({ io, matchId }: { io: Server; matchId: string }) => {
   clearTimer(matchId);
-  const delay = rematchExpiresAt! - Date.now();
   const timer = setTimeout(async () => {
     io.to(matchId).emit('match:closed');
     io.socketsLeave(matchId);
+    const match = (await matchStore.get(matchId))!;
     await matchStore.delete(match);
     timers.delete(matchId);
-  }, delay);
+  }, REMATCH_DURATION_MS);
   timers.set(matchId, timer);
 };
 
-export const startTurnTimer = ({ io, match }: { io: Server; match: Match }) => {
-  const { id: matchId, players, round } = match;
+export const startTurnTimer = ({ io, matchId }: { io: Server; matchId: string }) => {
   clearTimer(matchId);
-  const delay = round.turnExpiresAt! - Date.now();
   const timer = setTimeout(async () => {
-    round.status = 'finished';
-    round.turnExpiresAt = null;
-    const opponent = players.find((player) => player.id !== round.currentPlayerId)!;
-    round.winnerId = opponent.id;
-    match.rematchExpiresAt = getRematchExpiration();
+    const match = (await matchStore.get(matchId))!;
+    match.status = 'finished';
+    const opponent = match.players.find((player) => player.id !== match.currentPlayerId)!;
+    match.winnerId = opponent.id;
+    match.timerExpiresAt = getRematchExpirationTimestamp();
     await matchStore.update(match);
     io.to(matchId).emit('match:updated', match);
-    startRematchTimer({ io, match });
-  }, delay);
+    startRematchTimer({ io, matchId });
+  }, TURN_DURATION_MS);
   timers.set(matchId, timer);
 };
 

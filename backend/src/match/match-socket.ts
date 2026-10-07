@@ -2,12 +2,12 @@ import { matchmakingQueue } from './matchmaking-queue';
 import matchStore from './match-store';
 import {
   clearTimer,
-  getRematchExpiration,
-  getTurnExpiration,
+  getRematchExpirationTimestamp,
+  getTurnExpirationTimestamp,
   startRematchTimer,
   startTurnTimer
 } from './timers';
-import { checkWinner } from './game';
+import { checkWinner } from './utilities';
 
 import type { Server, Socket } from 'socket.io';
 import type { User } from '../user/user-model';
@@ -27,7 +27,7 @@ const searchMatch = ({ io, socket, user }: { io: Server; socket: Socket; user: U
       const newMatch = await matchStore.create(userA, userB);
       io.in([userA.socketId, userB.socketId]).socketsJoin(newMatch.id);
       io.to(newMatch.id).emit('match:found', newMatch);
-      startTurnTimer({ io, match: newMatch });
+      startTurnTimer({ io, matchId: newMatch.id });
     }
   };
 };
@@ -37,39 +37,38 @@ const move = ({ io, user }: { io: Server; user: User }) => {
     const match = await matchStore.getByUserId(user.id);
     if (
       !match ||
-      match.round.board[cellIndex] !== null ||
-      match.round.status !== 'playing' ||
-      match.round.currentPlayerId !== user.id
+      match.board[cellIndex] !== null ||
+      match.status !== 'playing' ||
+      match.currentPlayerId !== user.id
     ) {
       return;
     }
 
-    const { id: matchId, players, round } = match;
+    const { id: matchId, players, board } = match;
     const currentPlayer = players.find((player) => player.id === user.id)!;
-    round.board[cellIndex] = currentPlayer.mark;
+    board[cellIndex] = currentPlayer.mark;
 
-    const winnerMark = checkWinner(round.board);
-    const draw = !round.board.includes(null);
+    const winnerMark = checkWinner(board);
+    const draw = !board.includes(null);
     if (winnerMark || draw) {
-      round.status = 'finished';
-      round.turnExpiresAt = null;
-      match.rematchExpiresAt = getRematchExpiration();
+      match.status = 'finished';
+      match.timerExpiresAt = getRematchExpirationTimestamp();
       if (draw) {
-        round.draw = true;
+        match.draw = true;
       } else {
         currentPlayer.score += 1;
-        round.winnerId = user.id;
+        match.winnerId = user.id;
       }
       await matchStore.update(match);
       io.to(matchId).emit('match:updated', match);
-      startRematchTimer({ io, match });
+      startRematchTimer({ io, matchId });
     } else {
       const opponent = players.find((player) => player.id !== user.id)!;
-      round.currentPlayerId = opponent.id;
-      round.turnExpiresAt = getTurnExpiration();
+      match.currentPlayerId = opponent.id;
+      match.timerExpiresAt = getTurnExpirationTimestamp();
       await matchStore.update(match);
       io.to(matchId).emit('match:updated', match);
-      startTurnTimer({ io, match });
+      startTurnTimer({ io, matchId });
     }
   };
 };
@@ -77,7 +76,7 @@ const move = ({ io, user }: { io: Server; user: User }) => {
 const rematch = ({ io, user }: { io: Server; user: User }) => {
   return async () => {
     const match = await matchStore.getByUserId(user.id);
-    if (!match || match.round.status !== 'finished') {
+    if (!match || match.status !== 'finished') {
       return;
     }
 
@@ -89,10 +88,9 @@ const rematch = ({ io, user }: { io: Server; user: User }) => {
     }
 
     if (rematchRequests.length === 2) {
-      clearTimer(matchId);
       const updatedMatch = await matchStore.resetForRematch(match);
       io.to(matchId).emit('match:updated', updatedMatch);
-      startTurnTimer({ io, match: updatedMatch });
+      startTurnTimer({ io, matchId });
     }
   };
 };
@@ -117,7 +115,7 @@ const cancelMatch = ({ user }: { user: User }) => {
 const leaveMatch = ({ io, socket, user }: { io: Server; socket: Socket; user: User }) => {
   return async () => {
     const match = await matchStore.getByUserId(user.id);
-    if (match && match.round.status === 'finished') {
+    if (match && match.status === 'finished') {
       const matchId = match.id;
       clearTimer(matchId);
       socket.to(matchId).emit('match:opponent_left', { username: user.username });
@@ -130,7 +128,7 @@ const leaveMatch = ({ io, socket, user }: { io: Server; socket: Socket; user: Us
 const abortMatch = ({ io, socket, user }: { io: Server; socket: Socket; user: User }) => {
   return async () => {
     const match = await matchStore.getByUserId(user.id);
-    if (match && match.round.status === 'playing') {
+    if (match && match.status === 'playing') {
       const matchId = match.id;
       clearTimer(matchId);
       socket.to(matchId).emit('match:opponent_aborted', { username: user.username });
@@ -151,13 +149,13 @@ const checkActiveMatch = ({ socket, user }: { socket: Socket; user: User }) => {
 
 const sendMessage = ({ io, user }: { io: Server; user: User }) => {
   return async (text: string) => {
-    let trimmedText: string;
-    if (!text || !(trimmedText = text.trim())) {
+    const match = await matchStore.getByUserId(user.id);
+    if (!match) {
       return;
     }
 
-    const match = await matchStore.getByUserId(user.id);
-    if (!match) {
+    let trimmedText: string;
+    if (!text || !(trimmedText = text.trim())) {
       return;
     }
 
@@ -166,10 +164,8 @@ const sendMessage = ({ io, user }: { io: Server; user: User }) => {
       text: trimmedText,
       timestamp: Date.now()
     };
-
     match.messages.push(message);
     await matchStore.update(match);
-
     io.to(match.id).emit('match:updated', match);
   };
 };
