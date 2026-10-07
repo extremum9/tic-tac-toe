@@ -28,6 +28,7 @@ import { AuthService } from '../auth/auth-service';
 import { Match, MatchService, Player } from './match-service';
 import { MatchHeader } from './match-header/match-header';
 import { MatchChat } from './match-chat/match-chat';
+import { TimeSyncService } from './time-sync-service';
 
 type ViewModel = {
   match: Match;
@@ -36,9 +37,10 @@ type ViewModel = {
   myTurn: boolean;
 };
 
-const TIMER_TIMEOUT_MS = 50;
-const TURN_DURATION_MS = 30_000;
-const REMATCH_DURATION_S = 10;
+const PROGRESS_BAR_TRANSITION_MILLISECONDS = 250;
+const ANIMATION_THROTTLE_MILLISECONDS = 200;
+const TURN_DURATION_MILLISECONDS = 30_000;
+const REMATCH_DURATION_SECONDS = 10;
 
 @Component({
   template: `
@@ -51,16 +53,16 @@ const REMATCH_DURATION_S = 10;
             [opponent]="vm.opponent"
             [myTurn]="vm.myTurn"
           />
-          <mat-progress-bar class="mb-8" mode="determinate" [value]="turnTimerProgress()" />
+          <mat-progress-bar class="mb-8" mode="determinate" [value]="turnTimerPercentage()" />
 
           <div class="grid grid-cols-3 grid-rows-3 gap-2 w-72 h-72 mb-8">
-            @for (cell of vm.match.round.board; track $index) {
+            @for (cell of vm.match.board; track $index) {
               <button
                 class="grid place-content-center border border-white/10 rounded-lg text-5xl font-medium cursor-pointer transition-[background-color] duration-200 hover:bg-white/5 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                 [class.text-red-700]="cell === vm.me.mark"
                 [class.text-blue-700]="cell === vm.opponent.mark"
                 type="button"
-                [disabled]="cell !== null || !vm.myTurn || vm.match.round.status !== 'playing'"
+                [disabled]="cell !== null || !vm.myTurn || vm.match.status !== 'playing'"
                 (click)="move($index)"
               >
                 {{ cell }}
@@ -68,7 +70,7 @@ const REMATCH_DURATION_S = 10;
             }
           </div>
 
-          @if (vm.match.round.status === 'playing') {
+          @if (vm.match.status === 'playing') {
             <button class="self-center error" matButton="filled" (click)="abort()">
               Abort game
             </button>
@@ -86,10 +88,10 @@ const REMATCH_DURATION_S = 10;
 
         <ng-template #gameOverDialogTemplate>
           <h2 class="text-center" matDialogTitle>
-            @if (vm.match.round.draw) {
+            @if (vm.match.draw) {
               It's a draw!
             } @else {
-              {{ vm.match.round.winnerId === vm.me.id ? 'You won! 🎉' : 'You lost.' }}
+              {{ vm.match.winnerId === vm.me.id ? 'You won! 🎉' : 'You lost.' }}
             }
           </h2>
           <mat-dialog-content class="text-center">
@@ -133,14 +135,21 @@ export default class MatchPage implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly matchService = inject(MatchService);
+  private readonly timeSyncService = inject(TimeSyncService);
   private readonly dialog = inject(MatDialog);
 
   protected readonly user = this.authService.currentUser;
   protected readonly match = this.matchService.currentMatch;
-  protected readonly turnTimerProgress = signal(100);
+  protected readonly turnTimerPercentage = signal(0);
   protected readonly rematchTimerSeconds = signal(0);
 
   protected readonly id = input.required<string>();
+
+  protected readonly gameOverDialogTemplate =
+    viewChild<TemplateRef<unknown>>('gameOverDialogTemplate');
+
+  protected readonly matchStatus = computed(() => this.match()?.status);
+  protected readonly timerExpiresAt = computed(() => this.match()?.timerExpiresAt);
 
   protected readonly viewModel = computed<ViewModel | undefined>(() => {
     const match = this.match();
@@ -151,52 +160,75 @@ export default class MatchPage implements OnInit, OnDestroy {
 
     const me = match.players.find((player) => player.id === user.id)!;
     const opponent = match.players.find((player) => player.id !== user.id)!;
-    const myTurn = match.round.currentPlayerId === user.id;
+    const myTurn = match.currentPlayerId === user.id;
 
     return { match, me, opponent, myTurn };
   });
-
-  protected readonly gameOverDialogTemplate =
-    viewChild<TemplateRef<unknown>>('gameOverDialogTemplate');
 
   private gameOverDialogRef: MatDialogRef<unknown> | null = null;
 
   constructor() {
     effect((onCleanup) => {
-      const match = this.match();
-      if (!match) {
+      const status = this.matchStatus();
+      const timerExpiresAt = this.timerExpiresAt();
+      if (!status || !timerExpiresAt) {
         return;
       }
 
-      const {
-        round: { status, turnExpiresAt },
-        rematchExpiresAt
-      } = match;
-      let timerId: number | undefined;
-
-      if (status === 'playing' && turnExpiresAt) {
+      let requestId: number | undefined;
+      if (status === 'playing') {
         this.closeGameOverDialog();
-        const updateTurn = () => {
-          const remainingMs = turnExpiresAt - Date.now();
-          this.turnTimerProgress.set(
-            Math.min(100, Math.max(0, (remainingMs / TURN_DURATION_MS) * 100))
-          );
+        this.turnTimerPercentage.set(100);
+
+        let lastUpdate = performance.now();
+        let firstTick = true;
+        const tick = () => {
+          const remainingMs = timerExpiresAt - this.timeSyncService.getServerTime();
+          const now = performance.now();
+          const throttleLimit = firstTick
+            ? PROGRESS_BAR_TRANSITION_MILLISECONDS
+            : ANIMATION_THROTTLE_MILLISECONDS;
+
+          if (now - lastUpdate >= throttleLimit) {
+            const percentage = Math.max(
+              0,
+              Math.min(100, (remainingMs / TURN_DURATION_MILLISECONDS) * 100)
+            );
+            this.turnTimerPercentage.set(percentage);
+            lastUpdate = now;
+            firstTick = false;
+          }
+
+          if (remainingMs > 0) {
+            requestId = requestAnimationFrame(tick);
+          }
         };
-        updateTurn();
-        timerId = setInterval(updateTurn, TIMER_TIMEOUT_MS);
-      } else if (status === 'finished' && rematchExpiresAt) {
+        requestId = requestAnimationFrame(tick);
+      } else if (status === 'finished') {
+        this.turnTimerPercentage.set(0);
         this.openGameOverDialog();
-        const updateRematch = () => {
-          const remainingMs = rematchExpiresAt - Date.now();
-          this.rematchTimerSeconds.set(
-            Math.min(REMATCH_DURATION_S, Math.max(0, Math.ceil(remainingMs / 1000)))
+
+        let lastSecond = -1;
+        const tick = () => {
+          const remainingMs = timerExpiresAt - this.timeSyncService.getServerTime();
+          const currentSecond = Math.max(
+            0,
+            Math.min(REMATCH_DURATION_SECONDS, Math.ceil(remainingMs / 1000))
           );
+
+          if (currentSecond !== lastSecond) {
+            this.rematchTimerSeconds.set(currentSecond);
+            lastSecond = currentSecond;
+          }
+
+          if (remainingMs > 0) {
+            requestId = requestAnimationFrame(tick);
+          }
         };
-        updateRematch();
-        timerId = setInterval(updateRematch, TIMER_TIMEOUT_MS);
+        requestId = requestAnimationFrame(tick);
       }
 
-      onCleanup(() => timerId && clearInterval(timerId));
+      onCleanup(() => requestId && cancelAnimationFrame(requestId));
     });
   }
 
