@@ -14,15 +14,6 @@ export type Player = User & {
   score: number;
 };
 
-export type Round = {
-  board: Board;
-  currentPlayerId: string;
-  status: 'playing' | 'finished';
-  winnerId: string | null;
-  draw: boolean;
-  turnExpiresAt: number | null;
-};
-
 export type Message = {
   senderId: string;
   text: string;
@@ -32,9 +23,13 @@ export type Message = {
 export type Match = {
   id: string;
   players: Player[];
-  round: Round;
+  board: Board;
+  currentPlayerId: string;
+  status: 'playing' | 'finished';
+  winnerId: string | null;
+  draw: boolean;
+  timerExpiresAt: number;
   rematchRequests: string[];
-  rematchExpiresAt: number | null;
   messages: Message[];
 };
 

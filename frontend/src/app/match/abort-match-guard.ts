@@ -9,7 +9,7 @@ import { MatchService } from './match-service';
 
 export const abortMatchGuard: CanDeactivateFn<unknown> = () => {
   const matchService = inject(MatchService);
-  if (matchService.currentMatch()?.round.status === 'playing') {
+  if (matchService.currentMatch()?.status === 'playing') {
     return inject(MatDialog)
       .open(ConfirmDialog, { data: { confirmText: 'Abort' } })
       .afterClosed()
