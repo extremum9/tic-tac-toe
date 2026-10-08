@@ -90,7 +90,7 @@ export class MatchService {
 
   public leave(): void {
     this.socketService.emit('match:leave');
-    this.clear();
+    this.match.set(null);
   }
 
   public abort(): void {
