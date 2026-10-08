@@ -81,7 +81,6 @@ io.use(async (socket: Socket, next) => {
   socket.on('time:get', () => {
     socket.emit('time:sync', { timestamp: Date.now() });
   });
-
   const user = socket.user;
   socket.on('match:search', matchSocket.search({ io, socket, user }));
   socket.on('match:move', matchSocket.move({ io, user }));
@@ -94,10 +93,6 @@ io.use(async (socket: Socket, next) => {
   socket.on('match:send_message', matchSocket.sendMessage({ io, user }));
   socket.on('disconnect', async () => {
     matchmakingQueue.remove(user.id);
-    const activeSockets = await io.in(`user:${user.id}`).fetchSockets();
-    if (!activeSockets.length) {
-      await matchSocket.leave({ io, socket, user })();
-    }
   });
 });
 

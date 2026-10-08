@@ -201,6 +201,8 @@ export default class MatchPage implements OnInit, OnDestroy {
 
           if (remainingMs > 0) {
             requestId = requestAnimationFrame(tick);
+          } else {
+            this.turnTimerPercentage.set(0);
           }
         };
         requestId = requestAnimationFrame(tick);
@@ -223,6 +225,8 @@ export default class MatchPage implements OnInit, OnDestroy {
 
           if (remainingMs > 0) {
             requestId = requestAnimationFrame(tick);
+          } else {
+            this.rematchTimerSeconds.set(0);
           }
         };
         requestId = requestAnimationFrame(tick);
@@ -273,6 +277,7 @@ export default class MatchPage implements OnInit, OnDestroy {
 
   protected leave(): void {
     this.matchService.leave();
+    this.router.navigateByUrl('/');
   }
 
   protected abort(): void {
