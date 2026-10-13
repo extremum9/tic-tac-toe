@@ -24,7 +24,7 @@ class TestMatchPage {}
 
 describe(`${abortMatchGuard.name}`, () => {
   const setup = async () => {
-    const mockMatch = { round: { status: 'playing' } } as Match;
+    const mockMatch = { status: 'playing' } as Match;
     const currentMatch = signal<Match | null>(null);
     const mockMatchService: Pick<Mocked<MatchService>, 'abort'> &
       Pick<MatchService, 'currentMatch'> = {

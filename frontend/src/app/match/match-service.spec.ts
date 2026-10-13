@@ -163,13 +163,12 @@ describe(`${MatchService.name}`, () => {
     expect(mockSocketService.emit).toHaveBeenCalledWith('match:rejoin', id);
   });
 
-  it('should emit `match:leave`, clear match and redirect to home page', () => {
-    const { matchService, mockSocketService, mockRouter } = setup();
+  it('should emit `match:leave` and clear match', () => {
+    const { matchService, mockSocketService } = setup();
     matchService.leave();
 
     expect(mockSocketService.emit).toHaveBeenCalledWith('match:leave');
     expect(matchService.currentMatch()).toBe(null);
-    expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/');
   });
 
   it('should emit `match:abort` and clear match without redirection', () => {
