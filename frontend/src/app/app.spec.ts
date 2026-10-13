@@ -10,6 +10,7 @@ import { AuthService, User } from './auth/auth-service';
 import { createMockUser } from './test-data';
 import { provideDisabledAnimations } from './providers';
 import { MatchService } from './match/match-service';
+import { TimeSyncService } from './match/time-sync-service';
 
 describe(`${App.name}`, () => {
   const setup = async () => {
@@ -21,6 +22,9 @@ describe(`${App.name}`, () => {
         currentUser,
         getUser: vi.fn().mockName('AuthService.getUser').mockReturnValue(of())
       };
+    const mockTimeSyncService: Pick<Mocked<TimeSyncService>, 'requestServerTime'> = {
+      requestServerTime: vi.fn().mockName('TimeSyncService.requestServerTime')
+    };
     const mockMatchService: Pick<Mocked<MatchService>, 'checkActive'> = {
       checkActive: vi.fn().mockName('MatchService.checkActive')
     };
@@ -32,6 +36,10 @@ describe(`${App.name}`, () => {
         {
           provide: AuthService,
           useValue: mockAuthService
+        },
+        {
+          provide: TimeSyncService,
+          useValue: mockTimeSyncService
         },
         {
           provide: MatchService,
@@ -48,16 +56,18 @@ describe(`${App.name}`, () => {
       mockUser,
       currentUser,
       mockAuthService,
+      mockTimeSyncService,
       mockMatchService,
       routerOutlet,
       spinner
     };
   };
 
-  it('should call authService.getUser and matchService.checkActive on startup', async () => {
-    const { mockAuthService, mockMatchService } = await setup();
+  it('should call authService.getUser, timeSyncService.requestServerTime and matchService.checkActive on startup', async () => {
+    const { mockAuthService, mockTimeSyncService, mockMatchService } = await setup();
 
     expect(mockAuthService.getUser).toHaveBeenCalledOnce();
+    expect(mockTimeSyncService.requestServerTime).toHaveBeenCalledOnce();
     expect(mockMatchService.checkActive).toHaveBeenCalledOnce();
   });
 
