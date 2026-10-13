@@ -7,6 +7,7 @@ import { Player } from '../match-service';
   template: `
     <div class="grid grid-cols-3 items-center gap-4">
       <div
+        data-testid="me-wrapper"
         class="flex flex-col items-center p-2 border border-transparent text-lg rounded-lg"
         [class.border-fuchsia-500!]="myTurn()"
       >
@@ -24,6 +25,7 @@ import { Player } from '../match-service';
       </div>
 
       <div
+        data-testid="opponent-wrapper"
         class="flex flex-col items-center p-2 border border-transparent text-lg rounded-lg"
         [class.border-fuchsia-500!]="!myTurn()"
       >
