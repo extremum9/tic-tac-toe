@@ -5,7 +5,7 @@ import { page } from 'vitest/browser';
 import { MatchHeader } from './match-header';
 
 describe(`${MatchHeader.name}`, () => {
-  const setup = async () => {
+  const setup = () => {
     const mockMe = { mark: 'X', score: 5 };
     const mockOpponent = { username: 'opponent', mark: 'O', score: 3 };
 
@@ -28,7 +28,7 @@ describe(`${MatchHeader.name}`, () => {
   };
 
   it('should display player names, marks, and scores', async () => {
-    const { mockMe, mockOpponent } = await setup();
+    const { mockMe, mockOpponent } = setup();
 
     await expect.element(page.getByText('You')).toBeVisible();
     await expect.element(page.getByText(mockMe.mark, { exact: true })).toBeVisible();
@@ -38,15 +38,15 @@ describe(`${MatchHeader.name}`, () => {
     await expect.element(page.getByText(`${mockOpponent.score}`, { exact: true })).toBeVisible();
   });
 
-  it('should highlight "You" wrapper when it is my turn', async () => {
-    const { meWrapper, opponentWrapper } = await setup();
+  it('should highlight "You" wrapper if it is my turn', async () => {
+    const { meWrapper, opponentWrapper } = setup();
 
     await expect.element(meWrapper).toHaveClass('border-fuchsia-500!');
     await expect.element(opponentWrapper).not.toHaveClass('border-fuchsia-500!');
   });
 
-  it('should highlight opponent wrapper when it is NOT my turn', async () => {
-    const { fixture, meWrapper, opponentWrapper } = await setup();
+  it('should highlight opponent wrapper if it is NOT my turn', async () => {
+    const { fixture, meWrapper, opponentWrapper } = setup();
     fixture.componentRef.setInput('myTurn', false);
 
     await expect.element(meWrapper).not.toHaveClass('border-fuchsia-500!');
