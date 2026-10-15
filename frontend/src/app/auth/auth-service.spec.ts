@@ -8,13 +8,14 @@ import { SocketService } from '../socket-service';
 import { AuthService, User } from './auth-service';
 
 describe(`${AuthService.name}`, () => {
-  const setup = async () => {
+  const setup = () => {
     const mockCredentials = createMockCredentials();
     const mockUser = createMockUser();
     const mockSocketService: Pick<Mocked<SocketService>, 'connect' | 'close'> = {
       connect: vi.fn().mockName('SocketService.connect').mockReturnValue(undefined),
       close: vi.fn().mockName('SocketService.close').mockReturnValue(undefined)
     };
+
     TestBed.configureTestingModule({
       providers: [
         provideHttpClientTesting(),
@@ -30,9 +31,8 @@ describe(`${AuthService.name}`, () => {
     return { httpTesting, authService, mockSocketService, mockCredentials, mockUser };
   };
 
-  it('should login and save user', async () => {
-    const { httpTesting, authService, mockSocketService, mockCredentials, mockUser } =
-      await setup();
+  it('should login and save user', () => {
+    const { httpTesting, authService, mockSocketService, mockCredentials, mockUser } = setup();
 
     let actualUser: User | undefined;
     authService.login(mockCredentials).subscribe((fetchedUser) => (actualUser = fetchedUser));
@@ -49,8 +49,7 @@ describe(`${AuthService.name}`, () => {
   });
 
   it('should register and save user', async () => {
-    const { httpTesting, authService, mockSocketService, mockCredentials, mockUser } =
-      await setup();
+    const { httpTesting, authService, mockSocketService, mockCredentials, mockUser } = setup();
 
     let actualUser: User | undefined;
     authService.register(mockCredentials).subscribe((fetchedUser) => (actualUser = fetchedUser));
@@ -67,7 +66,7 @@ describe(`${AuthService.name}`, () => {
   });
 
   it('should get user and save it', async () => {
-    const { httpTesting, authService, mockSocketService, mockUser } = await setup();
+    const { httpTesting, authService, mockSocketService, mockUser } = setup();
 
     let actualUser: User | undefined;
     authService.getUser().subscribe((fetchedUser) => (actualUser = fetchedUser));
@@ -83,7 +82,7 @@ describe(`${AuthService.name}`, () => {
   });
 
   it('should set user to null if getting user fails', async () => {
-    const { httpTesting, authService } = await setup();
+    const { httpTesting, authService } = setup();
 
     expect(authService.currentUser()).toBeUndefined();
 
@@ -105,7 +104,7 @@ describe(`${AuthService.name}`, () => {
   });
 
   it('should logout and clear user', async () => {
-    const { httpTesting, authService, mockSocketService } = await setup();
+    const { httpTesting, authService, mockSocketService } = setup();
 
     let called = false;
     authService.logout().subscribe(() => (called = true));

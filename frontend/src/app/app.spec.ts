@@ -13,7 +13,7 @@ import { MatchService } from './match/match-service';
 import { TimeSyncService } from './match/time-sync-service';
 
 describe(`${App.name}`, () => {
-  const setup = async () => {
+  const setup = () => {
     const mockUser = createMockUser();
     const currentUser = signal<User | null | undefined>(undefined);
 
@@ -64,7 +64,7 @@ describe(`${App.name}`, () => {
   };
 
   it('should call authService.getUser, timeSyncService.requestServerTime and matchService.checkActive on startup', async () => {
-    const { mockAuthService, mockTimeSyncService, mockMatchService } = await setup();
+    const { mockAuthService, mockTimeSyncService, mockMatchService } = setup();
 
     expect(mockAuthService.getUser).toHaveBeenCalledOnce();
     expect(mockTimeSyncService.requestServerTime).toHaveBeenCalledOnce();
@@ -72,7 +72,7 @@ describe(`${App.name}`, () => {
   });
 
   it('should display top bar and spinner if user is undefined', async () => {
-    const { routerOutlet, spinner } = await setup();
+    const { routerOutlet, spinner } = setup();
 
     await expect.element(page.getByCss('ttt-top-bar')).toBeVisible();
     await expect.element(spinner).toBeVisible();
@@ -80,7 +80,7 @@ describe(`${App.name}`, () => {
   });
 
   it('should display router outlet and hide spinner if user is logged in', async () => {
-    const { mockUser, currentUser, routerOutlet, spinner } = await setup();
+    const { mockUser, currentUser, routerOutlet, spinner } = setup();
     currentUser.set(mockUser);
 
     await expect.element(spinner).not.toBeInTheDocument();
@@ -88,7 +88,7 @@ describe(`${App.name}`, () => {
   });
 
   it('should display router outlet and hide spinner if user is not logged in', async () => {
-    const { currentUser, routerOutlet, spinner } = await setup();
+    const { currentUser, routerOutlet, spinner } = setup();
     currentUser.set(null);
 
     await expect.element(spinner).not.toBeInTheDocument();

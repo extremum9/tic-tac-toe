@@ -30,11 +30,11 @@ describe(`${SnackBar.name}`, () => {
 
   it('should open warning snackbar', () => {
     const { mockSnackBar, snackBar, config } = setup();
-    const message = 'Warning';
+    const mockMessage = 'Warning';
 
-    snackBar.showWarning(message);
+    snackBar.showWarning(mockMessage);
 
-    expect(mockSnackBar.open).toHaveBeenCalledWith(message, '', {
+    expect(mockSnackBar.open).toHaveBeenCalledWith(mockMessage, '', {
       panelClass: 'snackbar-warning',
       ...config
     });
@@ -42,11 +42,11 @@ describe(`${SnackBar.name}`, () => {
 
   it('should open error snackbar', () => {
     const { mockSnackBar, snackBar, config } = setup();
-    const message = 'Error';
+    const mockMessage = 'Error';
 
-    snackBar.showError(message);
+    snackBar.showError(mockMessage);
 
-    expect(mockSnackBar.open).toHaveBeenCalledWith(message, '', {
+    expect(mockSnackBar.open).toHaveBeenCalledWith(mockMessage, '', {
       panelClass: 'snackbar-error',
       ...config
     });

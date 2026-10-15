@@ -76,7 +76,7 @@ describe(`${abortMatchGuard.name}`, () => {
     };
   };
 
-  it('should allow navigation if match is not playing', async () => {
+  it('should allow navigation if match status is not playing', async () => {
     const { harness, mockDialog } = await setup();
     await harness.navigateByUrl('/match', TestMatchPage);
     await harness.navigateByUrl('/', TestHomePage);
@@ -84,7 +84,7 @@ describe(`${abortMatchGuard.name}`, () => {
     expect(mockDialog.open).not.toHaveBeenCalled();
   });
 
-  it('should block navigation but not abort if user cancels dialog when match is playing', async () => {
+  it('should block navigation but not abort when user cancels dialog, if match status is playing', async () => {
     const {
       harness,
       location,
@@ -106,7 +106,7 @@ describe(`${abortMatchGuard.name}`, () => {
     expect(location.path()).toBe('/match');
   });
 
-  it('should call MatchService.abort and allow navigation if user confirms dialog when match is playing', async () => {
+  it('should call MatchService.abort and allow navigation when user confirms dialog, if match status is playing', async () => {
     const {
       harness,
       location,
