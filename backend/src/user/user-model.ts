@@ -18,6 +18,20 @@ const userSchema = new Schema(
       select: false,
       minlength: 8,
       trim: true
+    },
+    stats: {
+      wins: {
+        type: Number,
+        default: 0
+      },
+      losses: {
+        type: Number,
+        default: 0
+      },
+      draws: {
+        type: Number,
+        default: 0
+      }
     }
   },
   {
@@ -40,6 +54,11 @@ userSchema.pre('save', async function (): Promise<void> {
 export type User = {
   id: string;
   username: string;
+  stats: {
+    wins: number;
+    losses: number;
+    draws: number;
+  };
 };
 
 export const User = model('User', userSchema);

@@ -37,13 +37,13 @@ const BOARD_SIZE = 9;
 const createMatch = async (userA: User, userB: User): Promise<Match> => {
   const id = crypto.randomUUID();
   const playerATurn = Math.random() >= 0.5;
-  const playerA: Player = { ...userA, mark: playerATurn ? 'X' : 'O', score: 0 };
-  const playerB: Player = { ...userB, mark: playerATurn ? 'O' : 'X', score: 0 };
+  const playerOne: Player = { ...userA, mark: playerATurn ? 'X' : 'O', score: 0 };
+  const playerTwo: Player = { ...userB, mark: playerATurn ? 'O' : 'X', score: 0 };
   const match: Match = {
     id,
-    players: [playerA, playerB],
+    players: [playerOne, playerTwo],
     board: Array(BOARD_SIZE).fill(null),
-    currentPlayerId: playerATurn ? playerA.id : playerB.id,
+    currentPlayerId: playerATurn ? playerOne.id : playerTwo.id,
     winnerId: null,
     status: 'playing',
     draw: false,
@@ -53,8 +53,8 @@ const createMatch = async (userA: User, userB: User): Promise<Match> => {
   };
 
   await redisClient.set(`match:${id}`, JSON.stringify(match));
-  await redisClient.set(`user_match:${playerA.id}`, id);
-  await redisClient.set(`user_match:${playerB.id}`, id);
+  await redisClient.set(`user_match:${playerOne.id}`, id);
+  await redisClient.set(`user_match:${playerTwo.id}`, id);
 
   return match;
 };

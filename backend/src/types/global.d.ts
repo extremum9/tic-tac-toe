@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/consistent-type-definitions */
 import 'express-session';
 
+import type { User } from '../user/user-model';
+
 declare module 'express-session' {
   interface SessionData {
     userId: string;
@@ -9,7 +11,7 @@ declare module 'express-session' {
 
 declare module 'socket.io' {
   interface Socket {
-    user: { id: string; username: string };
+    user: User;
   }
 }
 
