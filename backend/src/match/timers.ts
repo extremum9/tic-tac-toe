@@ -1,3 +1,5 @@
+import userController from '../user/user-controller';
+
 import matchStore from './match-store';
 
 import type { Server } from 'socket.io';
@@ -15,6 +17,7 @@ export const startRematchTimer = ({ io, matchId }: { io: Server; matchId: string
   const timer = setTimeout(async () => {
     io.to(matchId).emit('match:closed');
     io.socketsLeave(matchId);
+
     const match = (await matchStore.get(matchId))!;
     await matchStore.delete(match);
     timers.delete(matchId);
@@ -27,10 +30,15 @@ export const startTurnTimer = ({ io, matchId }: { io: Server; matchId: string })
   const timer = setTimeout(async () => {
     const match = (await matchStore.get(matchId))!;
     match.status = 'finished';
+
     const opponent = match.players.find((player) => player.id !== match.currentPlayerId)!;
+    opponent.score += 1;
     match.winnerId = opponent.id;
     match.timerExpiresAt = getRematchExpirationTimestamp();
+
+    await userController.recordWinLoss(opponent.id, match.currentPlayerId);
     await matchStore.update(match);
+
     io.to(matchId).emit('match:updated', match);
     startRematchTimer({ io, matchId });
   }, TURN_DURATION_MS);

@@ -5,7 +5,7 @@ import { User } from './user-model';
 
 import type { NextFunction, Request, Response } from 'express';
 
-const register = async (request: Request, response: Response) => {
+const register = async (request: Request, response: Response): Promise<void> => {
   try {
     const { username, password } = request.body;
     const newUser = await User.create({ username, password });
@@ -19,7 +19,7 @@ const register = async (request: Request, response: Response) => {
   }
 };
 
-const login = async (request: Request, response: Response) => {
+const login = async (request: Request, response: Response): Promise<void> => {
   const { username, password } = request.body;
   const user = await User.findOne({ username }).select('+password');
   if (!user || !(await user.verifyPassword(password))) {
@@ -29,7 +29,7 @@ const login = async (request: Request, response: Response) => {
   response.status(200).json(user);
 };
 
-const logout = (request: Request, response: Response, next: NextFunction) => {
+const logout = (request: Request, response: Response, next: NextFunction): Promise<void> => {
   request.session.destroy((error: unknown) => {
     if (error) {
       return next(error);
@@ -39,7 +39,7 @@ const logout = (request: Request, response: Response, next: NextFunction) => {
   });
 };
 
-const getUser = async (request: Request, response: Response) => {
+const getUser = async (request: Request, response: Response): Promise<void> => {
   const user = await User.findById(request.session.user.id);
   if (!user) {
     throw new UnauthorizedHttpError();
@@ -47,9 +47,22 @@ const getUser = async (request: Request, response: Response) => {
   response.status(200).json(user);
 };
 
+const recordDraw = async (playerOneId: string, playerTwoId: string): Promise<void> => {
+  await User.updateMany({ _id: { $in: [playerOneId, playerTwoId] } }, { $inc: { draws: 1 } });
+};
+
+const recordWinLoss = async (winnerId: string, loserId: string): Promise<void> => {
+  await Promise.all([
+    User.findByIdAndUpdate(winnerId, { $inc: { wins: 1 } }),
+    User.findByIdAndUpdate(loserId, { $inc: { losses: 1 } })
+  ]);
+};
+
 export default {
   register,
   login,
   logout,
-  get: getUser
+  get: getUser,
+  recordDraw,
+  recordWinLoss
 } as const;
