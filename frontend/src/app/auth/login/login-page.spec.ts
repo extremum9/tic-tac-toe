@@ -11,7 +11,7 @@ import { AuthService, User } from '../auth-service';
 import LoginPage from './login-page';
 
 describe(`${LoginPage.name}`, () => {
-  const setup = async () => {
+  const setup = () => {
     const mockCredentials = createMockCredentials();
 
     const mockAuthService: Pick<Mocked<AuthService>, 'login'> = {
@@ -49,7 +49,7 @@ describe(`${LoginPage.name}`, () => {
   };
 
   it('should display title', async () => {
-    await setup();
+    setup();
     const title = page.getByCss('mat-card-title');
 
     await expect.element(title).toBeVisible();
@@ -57,7 +57,7 @@ describe(`${LoginPage.name}`, () => {
   });
 
   it('should display validation error messages if fields are touched and invalid', async () => {
-    const { usernameInput, passwordInput, validationErrorMessage } = await setup();
+    const { usernameInput, passwordInput, validationErrorMessage } = setup();
 
     await expect.element(usernameInput).toBeVisible();
 
@@ -90,7 +90,7 @@ describe(`${LoginPage.name}`, () => {
   });
 
   it('should display validation error messages on submit if form is invalid', async () => {
-    const { mockAuthService, validationErrorMessage, submitButton } = await setup();
+    const { mockAuthService, validationErrorMessage, submitButton } = setup();
     await expect.element(submitButton).toBeVisible();
 
     await submitButton.click();
@@ -101,7 +101,7 @@ describe(`${LoginPage.name}`, () => {
   });
 
   it('should display register link', async () => {
-    await setup();
+    setup();
     const registerLink = page.getByRole('link', { name: 'Register' });
 
     await expect.element(registerLink).toBeVisible();
@@ -110,7 +110,7 @@ describe(`${LoginPage.name}`, () => {
 
   it('should call authService.login and redirect on success', async () => {
     const { mockCredentials, mockAuthService, login$, usernameInput, passwordInput, submitButton } =
-      await setup();
+      setup();
     const navigateByUrlSpy = vi
       .spyOn(TestBed.inject(Router), 'navigateByUrl')
       .mockResolvedValue(true);
@@ -128,7 +128,7 @@ describe(`${LoginPage.name}`, () => {
 
   it('should call authService.login and display error message on failure', async () => {
     const { mockCredentials, mockAuthService, login$, usernameInput, passwordInput, submitButton } =
-      await setup();
+      setup();
 
     const errorMessage = page.getByText('The email or password is incorrect');
     await expect.element(errorMessage).not.toBeInTheDocument();

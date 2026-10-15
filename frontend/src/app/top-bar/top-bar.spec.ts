@@ -12,7 +12,7 @@ import { createMockUser } from '../test-data';
 import { TopBar } from './top-bar';
 
 describe(`${TopBar.name}`, () => {
-  const setup = async () => {
+  const setup = () => {
     const mockUser = createMockUser();
     const currentUser = signal<User | null | undefined>(null);
 
@@ -45,7 +45,7 @@ describe(`${TopBar.name}`, () => {
   };
 
   it('should display brand link', async () => {
-    await setup();
+    setup();
     const brandLink = page.getByRole('link', { name: 'TicTacToe' });
 
     await expect.element(brandLink).toBeVisible();
@@ -53,13 +53,13 @@ describe(`${TopBar.name}`, () => {
   });
 
   it('should NOT display logout button if user is not logged in', async () => {
-    const { logoutButton } = await setup();
+    const { logoutButton } = setup();
 
     await expect.element(logoutButton).not.toBeInTheDocument();
   });
 
   it('should display logout button if user is logged in', async () => {
-    const { currentUser, mockUser, logoutButton } = await setup();
+    const { currentUser, mockUser, logoutButton } = setup();
     currentUser.set(mockUser);
 
     await expect.element(page.getByText(mockUser.username)).toBeVisible();
@@ -67,14 +67,13 @@ describe(`${TopBar.name}`, () => {
   });
 
   it('should call authService.logout and navigate to home when clicking logout button', async () => {
-    const { currentUser, mockUser, logoutButton, mockAuthService } = await setup();
-    const router = TestBed.inject(Router);
-    vi.spyOn(router, 'navigateByUrl');
+    const { currentUser, mockUser, logoutButton, mockAuthService } = setup();
+    const navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
     currentUser.set(mockUser);
     await logoutButton.click();
 
     expect(mockAuthService.logout).toHaveBeenCalledOnce();
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/');
+    expect(navigateByUrl).toHaveBeenCalledWith('/');
   });
 });

@@ -7,11 +7,10 @@ import { provideDisabledAnimations } from '../providers';
 import { ConfirmDialog, ConfirmDialogData } from './confirm-dialog';
 
 describe(`${ConfirmDialog.name}`, () => {
-  const setup = async (mockData: Partial<ConfirmDialogData> = {}) => {
+  const setup = (mockData: Partial<ConfirmDialogData> = {}) => {
     const mockDialogData: ConfirmDialogData = {
       ...mockData
     };
-
     const mockDialogRef: Pick<MatDialogRef<ConfirmDialog>, 'close'> = {
       close: vi.fn().mockName('MatDialogRef.close')
     };
@@ -41,34 +40,34 @@ describe(`${ConfirmDialog.name}`, () => {
   };
 
   it('should display content', async () => {
-    await setup();
+    setup();
 
     await expect.element(page.getByText('Are you sure you want to continue?')).toBeVisible();
   });
 
   it('should display actions', async () => {
-    const { cancelButton } = await setup();
+    const { cancelButton } = setup();
 
     await expect.element(cancelButton).toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Confirm' })).toBeVisible();
   });
 
   it('should display custom confirm text if provided', async () => {
-    const confirmText = 'Leave';
-    await setup({ confirmText });
+    const mockConfirmText = 'Leave';
+    setup({ confirmText: mockConfirmText });
 
-    await expect.element(page.getByRole('button', { name: confirmText })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: mockConfirmText })).toBeVisible();
   });
 
   it('should emit nothing when clicking cancel button', async () => {
-    const { cancelButton, mockDialogRef } = await setup();
+    const { cancelButton, mockDialogRef } = setup();
     await cancelButton.click();
 
     expect(mockDialogRef.close).toHaveBeenCalledWith('');
   });
 
   it('should emit `true` when clicking confirm button', async () => {
-    const { mockDialogRef } = await setup();
+    const { mockDialogRef } = setup();
     await page.getByRole('button', { name: 'Confirm' }).click();
 
     expect(mockDialogRef.close).toHaveBeenCalledWith(true);

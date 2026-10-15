@@ -2,12 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
+import { createMockPlayer } from '../../test-data';
+
 import { MatchHeader } from './match-header';
 
 describe(`${MatchHeader.name}`, () => {
   const setup = () => {
-    const mockMe = { mark: 'X', score: 5 };
-    const mockOpponent = { username: 'opponent', mark: 'O', score: 3 };
+    const mockMe = createMockPlayer();
+    const mockOpponent = createMockPlayer({ username: 'bar', mark: 'O', score: 1 });
 
     TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(MatchHeader);
@@ -18,12 +20,15 @@ describe(`${MatchHeader.name}`, () => {
     const meWrapper = page.getByCss('[data-testid=me-wrapper]');
     const opponentWrapper = page.getByCss('[data-testid=opponent-wrapper]');
 
+    const borderCssClass = 'border-fuchsia-500!';
+
     return {
       fixture,
       mockMe,
       mockOpponent,
       meWrapper,
-      opponentWrapper
+      opponentWrapper,
+      borderCssClass
     };
   };
 
@@ -39,17 +44,17 @@ describe(`${MatchHeader.name}`, () => {
   });
 
   it('should highlight "You" wrapper if it is my turn', async () => {
-    const { meWrapper, opponentWrapper } = setup();
+    const { meWrapper, opponentWrapper, borderCssClass } = setup();
 
-    await expect.element(meWrapper).toHaveClass('border-fuchsia-500!');
-    await expect.element(opponentWrapper).not.toHaveClass('border-fuchsia-500!');
+    await expect.element(meWrapper).toHaveClass(borderCssClass);
+    await expect.element(opponentWrapper).not.toHaveClass(borderCssClass);
   });
 
   it('should highlight opponent wrapper if it is NOT my turn', async () => {
-    const { fixture, meWrapper, opponentWrapper } = setup();
+    const { fixture, meWrapper, opponentWrapper, borderCssClass } = setup();
     fixture.componentRef.setInput('myTurn', false);
 
-    await expect.element(meWrapper).not.toHaveClass('border-fuchsia-500!');
-    await expect.element(opponentWrapper).toHaveClass('border-fuchsia-500!');
+    await expect.element(meWrapper).not.toHaveClass(borderCssClass);
+    await expect.element(opponentWrapper).toHaveClass(borderCssClass);
   });
 });

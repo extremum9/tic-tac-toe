@@ -5,11 +5,13 @@ import { page } from 'vitest/browser';
 
 import { AuthService, User } from '../auth/auth-service';
 import { MatchService } from '../match/match-service';
+import { createMockUser } from '../test-data';
 
 import HomePage from './home-page';
 
 describe(`${HomePage.name}`, () => {
-  const setup = async () => {
+  const setup = () => {
+    const mockUser = createMockUser();
     const currentUser = signal<User | null | undefined>(null);
 
     const mockAuthService: Pick<AuthService, 'currentUser'> = {
@@ -43,6 +45,7 @@ describe(`${HomePage.name}`, () => {
     const spinner = page.getByCss('mat-spinner');
 
     return {
+      mockUser,
       currentUser,
       loginLink,
       registerLink,
@@ -55,7 +58,7 @@ describe(`${HomePage.name}`, () => {
   };
 
   it('should display login and register links if user is not logged in', async () => {
-    const { loginLink, registerLink } = await setup();
+    const { loginLink, registerLink } = setup();
 
     await expect.element(loginLink).toBeVisible();
     await expect.element(loginLink).toHaveAttribute('href', '/login');
@@ -64,25 +67,30 @@ describe(`${HomePage.name}`, () => {
   });
 
   it('should display title and play button if user is logged in', async () => {
-    const { currentUser, loginLink, registerLink, playButton } = await setup();
-    const mockUsername = 'foo';
-    currentUser.set({ username: mockUsername } as User);
+    const { mockUser, currentUser, loginLink, registerLink, playButton } = setup();
+    currentUser.set(mockUser);
 
     await expect.element(loginLink).not.toBeInTheDocument();
     await expect.element(registerLink).not.toBeInTheDocument();
 
     const title = page.getByRole('heading', { level: 1 });
     await expect.element(title).toBeVisible();
-    await expect.element(title).toHaveTextContent('Welcome back');
-    await expect.element(title).toHaveTextContent(mockUsername);
+    await expect.element(title).toHaveTextContent(`Welcome back, ${mockUser.username}`);
 
     await expect.element(playButton).toBeVisible();
   });
 
   it('should call matchService.search when clicking play button', async () => {
-    const { currentUser, playButton, cancelButton, searchingText, spinner, mockMatchService } =
-      await setup();
-    currentUser.set({} as User);
+    const {
+      mockUser,
+      currentUser,
+      playButton,
+      cancelButton,
+      searchingText,
+      spinner,
+      mockMatchService
+    } = setup();
+    currentUser.set(mockUser);
 
     await playButton.click();
 
@@ -94,9 +102,9 @@ describe(`${HomePage.name}`, () => {
   });
 
   it('should call matchService.cancel when clicking cancel button', async () => {
-    const { currentUser, playButton, cancelButton, searchingText, mockMatchService } =
-      await setup();
-    currentUser.set({} as User);
+    const { mockUser, currentUser, playButton, cancelButton, searchingText, mockMatchService } =
+      setup();
+    currentUser.set(mockUser);
 
     await playButton.click();
     await cancelButton.click();

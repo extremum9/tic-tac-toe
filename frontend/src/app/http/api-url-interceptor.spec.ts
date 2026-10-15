@@ -7,7 +7,7 @@ import { APP_CONFIG } from '../providers';
 import { apiUrlInterceptor } from './api-url-interceptor';
 
 describe(`${apiUrlInterceptor.name}`, () => {
-  const setup = async () => {
+  const setup = () => {
     const mockAppConfig = { apiUrl: 'https://api.tld' };
     TestBed.configureTestingModule({
       providers: [
@@ -25,8 +25,8 @@ describe(`${apiUrlInterceptor.name}`, () => {
     return { http, httpTesting, mockAppConfig };
   };
 
-  it('should prepend api url and attach session cookie to request', async () => {
-    const { http, httpTesting, mockAppConfig } = await setup();
+  it('should prepend api url and attach session cookie to request', () => {
+    const { http, httpTesting, mockAppConfig } = setup();
     const mockUrl = `${mockAppConfig.apiUrl}/foo`;
     http.get('/foo').subscribe();
     const mockRequest = httpTesting.expectOne(mockUrl);

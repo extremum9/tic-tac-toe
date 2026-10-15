@@ -2,14 +2,19 @@ import { TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { DatePipe } from '@angular/common';
 
+import { provideDisabledAnimations } from '../../providers';
+import { createMockMessage, createMockPlayer } from '../../test-data';
+
 import { MatchChat } from './match-chat';
 
 describe(`${MatchChat.name}`, () => {
   const setup = () => {
-    const mockMe = { id: '1' };
-    const mockOpponent = { id: '2', username: 'opponent' };
+    const mockMe = createMockPlayer();
+    const mockOpponent = createMockPlayer({ id: '2', username: 'bar' });
 
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [provideDisabledAnimations()]
+    });
     const fixture = TestBed.createComponent(MatchChat);
     fixture.componentRef.setInput('me', mockMe);
     fixture.componentRef.setInput('opponent', mockOpponent);
@@ -28,24 +33,28 @@ describe(`${MatchChat.name}`, () => {
   });
 
   it('should display messages', async () => {
-    const { fixture, mockMe, mockOpponent } = setup();
-    const messages = [
-      { senderId: mockMe.id, text: 'Hello', timestamp: new Date('2026-10-14T10:00:00') },
-      { senderId: mockOpponent.id, text: 'Hi there', timestamp: new Date('2026-10-14T10:05:00') }
+    const { fixture, mockOpponent } = setup();
+    const mockMessages = [
+      createMockMessage(),
+      createMockMessage({
+        senderId: '2',
+        text: 'Hi',
+        timestamp: new Date('2026-10-14T10:05:00').getTime()
+      })
     ];
-    fixture.componentRef.setInput('messages', messages);
+    fixture.componentRef.setInput('messages', mockMessages);
 
     const datePipe = new DatePipe('en-US');
 
     await expect.element(page.getByText('You')).toBeVisible();
-    await expect.element(page.getByText(messages[0].text)).toBeVisible();
+    await expect.element(page.getByText(mockMessages[0].text)).toBeVisible();
     await expect
-      .element(page.getByText(datePipe.transform(messages[0].timestamp, 'shortTime')!))
+      .element(page.getByText(datePipe.transform(mockMessages[0].timestamp, 'shortTime')!))
       .toBeVisible();
     await expect.element(page.getByText(mockOpponent.username)).toBeVisible();
-    await expect.element(page.getByText(messages[1].text)).toBeVisible();
+    await expect.element(page.getByText(mockMessages[1].text)).toBeVisible();
     await expect
-      .element(page.getByText(datePipe.transform(messages[1].timestamp, 'shortTime')!))
+      .element(page.getByText(datePipe.transform(mockMessages[1].timestamp, 'shortTime')!))
       .toBeVisible();
   });
 

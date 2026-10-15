@@ -11,7 +11,7 @@ import { AuthService, User } from '../auth-service';
 import RegisterPage from './register-page';
 
 describe(`${RegisterPage.name}`, () => {
-  const setup = async () => {
+  const setup = () => {
     const mockCredentials = createMockCredentials();
 
     const mockAuthService: Pick<Mocked<AuthService>, 'register'> = {
@@ -49,7 +49,7 @@ describe(`${RegisterPage.name}`, () => {
   };
 
   it('should display title', async () => {
-    await setup();
+    setup();
     const title = page.getByCss('mat-card-title');
 
     await expect.element(title).toBeVisible();
@@ -57,7 +57,7 @@ describe(`${RegisterPage.name}`, () => {
   });
 
   it('should display validation error messages if fields are touched and invalid', async () => {
-    const { usernameInput, passwordInput, validationErrorMessage } = await setup();
+    const { usernameInput, passwordInput, validationErrorMessage } = setup();
 
     await expect.element(usernameInput).toBeVisible();
 
@@ -90,7 +90,7 @@ describe(`${RegisterPage.name}`, () => {
   });
 
   it('should display validation error messages on submit if form is invalid', async () => {
-    const { mockAuthService, validationErrorMessage, submitButton } = await setup();
+    const { mockAuthService, validationErrorMessage, submitButton } = setup();
     await expect.element(submitButton).toBeVisible();
 
     await submitButton.click();
@@ -101,7 +101,7 @@ describe(`${RegisterPage.name}`, () => {
   });
 
   it('should display login link', async () => {
-    await setup();
+    setup();
     const loginLink = page.getByRole('link', { name: 'Login' });
 
     await expect.element(loginLink).toBeVisible();
@@ -116,7 +116,7 @@ describe(`${RegisterPage.name}`, () => {
       usernameInput,
       passwordInput,
       submitButton
-    } = await setup();
+    } = setup();
     const navigateByUrlSpy = vi
       .spyOn(TestBed.inject(Router), 'navigateByUrl')
       .mockResolvedValue(true);
@@ -140,7 +140,7 @@ describe(`${RegisterPage.name}`, () => {
       usernameInput,
       passwordInput,
       submitButton
-    } = await setup();
+    } = setup();
 
     const errorMessage = page.getByText('Try again with another username');
     await expect.element(errorMessage).not.toBeInTheDocument();
