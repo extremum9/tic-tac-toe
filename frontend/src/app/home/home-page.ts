@@ -23,19 +23,19 @@ import { MatchService } from '../match/match-service';
 
               @if (stats(); as stats) {
                 <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-                  <div class="px-8 py-4 border border-white/10 rounded-lg">
+                  <div data-testid="total" class="px-8 py-4 border border-white/10 rounded-lg">
                     <dt class="mb-2 text-3xl">{{ stats.total }}</dt>
                     <dd class="text-xs text-gray-600">Total</dd>
                   </div>
-                  <div class="px-8 py-4 border border-white/10 rounded-lg">
+                  <div data-testid="wins" class="px-8 py-4 border border-white/10 rounded-lg">
                     <dt class="mb-2 text-3xl text-green-600">{{ stats.wins }}</dt>
                     <dd class="text-xs text-gray-600">Wins</dd>
                   </div>
-                  <div class="px-8 py-4 border border-white/10 rounded-lg">
+                  <div data-testid="losses" class="px-8 py-4 border border-white/10 rounded-lg">
                     <dt class="mb-2 text-3xl text-red-600">{{ stats.losses }}</dt>
                     <dd class="text-xs text-gray-600">Losses</dd>
                   </div>
-                  <div class="px-8 py-4 border border-white/10 rounded-lg">
+                  <div data-testid="draws" class="px-8 py-4 border border-white/10 rounded-lg">
                     <dt class="mb-2 text-3xl text-orange-600">{{ stats.draws }}</dt>
                     <dd class="text-xs text-gray-600">Draws</dd>
                   </div>

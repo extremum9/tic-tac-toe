@@ -11,7 +11,7 @@ import HomePage from './home-page';
 
 describe(`${HomePage.name}`, () => {
   const setup = () => {
-    const mockUser = createMockUser();
+    const mockUser = createMockUser({ stats: { wins: 2, losses: 1, draws: 1 } });
     const currentUser = signal<User | null | undefined>(null);
 
     const mockAuthService: Pick<AuthService, 'currentUser'> = {
@@ -66,7 +66,7 @@ describe(`${HomePage.name}`, () => {
     await expect.element(registerLink).toHaveAttribute('href', '/register');
   });
 
-  it('should display title and play button if user is logged in', async () => {
+  it('should display title, user stats and play button if user is logged in', async () => {
     const { mockUser, currentUser, loginLink, registerLink, playButton } = setup();
     currentUser.set(mockUser);
 
@@ -77,6 +77,31 @@ describe(`${HomePage.name}`, () => {
     await expect.element(title).toBeVisible();
     await expect.element(title).toHaveTextContent(`Welcome back, ${mockUser.username}`);
 
+    const { wins, losses, draws } = mockUser.stats;
+    const total = wins + losses + draws;
+    const winRate = Math.round((wins / total) * 100);
+
+    const totalWrapper = page.getByCss('[data-testid=total]');
+    await expect.element(totalWrapper.getByRole('term')).toHaveTextContent(`${total}`);
+    await expect.element(totalWrapper.getByRole('definition')).toHaveTextContent('Total');
+
+    const winsWrapper = page.getByCss('[data-testid=wins]');
+    await expect.element(winsWrapper.getByRole('term')).toHaveTextContent(`${wins}`);
+    await expect.element(winsWrapper.getByRole('definition')).toHaveTextContent('Wins');
+
+    const lossesWrapper = page.getByCss('[data-testid=losses]');
+    await expect.element(lossesWrapper.getByRole('term')).toHaveTextContent(`${losses}`);
+    await expect.element(lossesWrapper.getByRole('definition')).toHaveTextContent('Losses');
+
+    const drawsWrapper = page.getByCss('[data-testid=draws]');
+    await expect.element(drawsWrapper.getByRole('term')).toHaveTextContent(`${draws}`);
+    await expect.element(drawsWrapper.getByRole('definition')).toHaveTextContent('Draws');
+
+    await expect.element(page.getByText(`Win rate: ${winRate}%`)).toBeVisible();
+
+    currentUser.set({ ...mockUser, stats: { wins: 0, losses: 0, draws: 0 } });
+
+    await expect.element(page.getByText('Win rate: 0%')).toBeVisible();
     await expect.element(playButton).toBeVisible();
   });
 
