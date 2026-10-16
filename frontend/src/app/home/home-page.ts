@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
@@ -20,6 +20,31 @@ import { MatchService } from '../match/match-service';
             } @else {
               <h1 class="mb-2 text-4xl font-medium">👋 Welcome back, {{ user.username }}</h1>
               <p class="mb-6 text-lg text-gray-500">Ready for your next match?</p>
+
+              @if (stats(); as stats) {
+                <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                  <div class="px-8 py-4 border border-white/10 rounded-lg">
+                    <dt class="mb-2 text-3xl">{{ stats.total }}</dt>
+                    <dd class="text-xs text-gray-600">Total</dd>
+                  </div>
+                  <div class="px-8 py-4 border border-white/10 rounded-lg">
+                    <dt class="mb-2 text-3xl text-green-600">{{ stats.wins }}</dt>
+                    <dd class="text-xs text-gray-600">Wins</dd>
+                  </div>
+                  <div class="px-8 py-4 border border-white/10 rounded-lg">
+                    <dt class="mb-2 text-3xl text-red-600">{{ stats.losses }}</dt>
+                    <dd class="text-xs text-gray-600">Losses</dd>
+                  </div>
+                  <div class="px-8 py-4 border border-white/10 rounded-lg">
+                    <dt class="mb-2 text-3xl text-orange-600">{{ stats.draws }}</dt>
+                    <dd class="text-xs text-gray-600">Draws</dd>
+                  </div>
+                </dl>
+                <p class="mb-6 text-gray-500">
+                  Win rate: <span class="font-medium text-white">{{ stats.winRate }}%</span>
+                </p>
+              }
+
               <button matButton="filled" type="button" (click)="search()">
                 <mat-icon>public</mat-icon>
                 Play online
@@ -42,6 +67,18 @@ export default class HomePage {
   protected readonly user = inject(AuthService).currentUser;
 
   protected readonly searching = signal(false);
+
+  protected readonly stats = computed(() => {
+    const user = this.user();
+    if (!user) {
+      return;
+    }
+    const { wins, losses, draws } = user.stats;
+    const total = wins + losses + draws;
+    const winRate = total > 0 ? Math.round((wins / total) * 100) : 0;
+
+    return { total, wins, losses, draws, winRate };
+  });
 
   protected search(): void {
     this.searching.set(true);

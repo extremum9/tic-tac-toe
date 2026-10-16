@@ -7,6 +7,11 @@ import { SocketService } from '../socket-service';
 export type User = {
   id: string;
   username: string;
+  stats: {
+    wins: number;
+    losses: number;
+    draws: number;
+  };
 };
 
 export type Credentials = {

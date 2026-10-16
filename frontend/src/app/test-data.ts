@@ -10,12 +10,22 @@ export const createMockCredentials = (credentials: Partial<Credentials> = {}): C
 export const createMockUser = (user: Partial<User> = {}): User => ({
   id: '1',
   username: 'foo',
+  stats: {
+    wins: 0,
+    losses: 0,
+    draws: 0
+  },
   ...user
 });
 
 export const createMockPlayer = (player: Partial<Player> = {}): Player => ({
   id: '1',
   username: 'foo',
+  stats: {
+    wins: 0,
+    losses: 0,
+    draws: 0
+  },
   mark: 'X',
   score: 0,
   ...player
