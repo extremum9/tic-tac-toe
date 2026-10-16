@@ -48,13 +48,16 @@ const getUser = async (request: Request, response: Response): Promise<void> => {
 };
 
 const recordDraw = async (playerOneId: string, playerTwoId: string): Promise<void> => {
-  await User.updateMany({ _id: { $in: [playerOneId, playerTwoId] } }, { $inc: { draws: 1 } });
+  await User.updateMany(
+    { _id: { $in: [playerOneId, playerTwoId] } },
+    { $inc: { 'stats.draws': 1 } }
+  );
 };
 
 const recordWinLoss = async (winnerId: string, loserId: string): Promise<void> => {
   await Promise.all([
-    User.findByIdAndUpdate(winnerId, { $inc: { wins: 1 } }),
-    User.findByIdAndUpdate(loserId, { $inc: { losses: 1 } })
+    User.findByIdAndUpdate(winnerId, { $inc: { 'stats.wins': 1 } }),
+    User.findByIdAndUpdate(loserId, { $inc: { 'stats.losses': 1 } })
   ]);
 };
 
