@@ -5,13 +5,13 @@ import { Player } from '../match-service';
 @Component({
   selector: 'ttt-match-header',
   template: `
-    <div class="grid grid-cols-3 items-center gap-4">
+    <div class="grid grid-cols-3 gap-4">
       <div
         data-testid="me-wrapper"
-        class="flex flex-col items-center p-2 border border-transparent text-lg rounded-lg"
+        class="flex flex-col items-center justify-center p-2 border border-transparent text-lg rounded-lg"
         [class.border-fuchsia-500!]="myTurn()"
       >
-        <span>You</span>
+        <span class="">You</span>
         <span class="text-red-700 font-bold">{{ me().mark }}</span>
       </div>
 
@@ -26,10 +26,10 @@ import { Player } from '../match-service';
 
       <div
         data-testid="opponent-wrapper"
-        class="flex flex-col items-center p-2 border border-transparent text-lg rounded-lg"
+        class="flex flex-col items-center justify-center p-2 border border-transparent text-lg rounded-lg"
         [class.border-fuchsia-500!]="!myTurn()"
       >
-        <span>{{ opponent().username }}</span>
+        <span class="max-w-[60px] break-all text-center">{{ opponent().username }}</span>
         <span class="text-blue-700 font-bold">{{ opponent().mark }}</span>
       </div>
     </div>

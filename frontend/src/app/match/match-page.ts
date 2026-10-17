@@ -44,7 +44,7 @@ const REMATCH_DURATION_SECONDS = 10;
 
 @Component({
   template: `
-    <div class="container flex place-content-center gap-16">
+    <div class="container flex flex-col place-content-center items-center gap-16 md:flex-row">
       @if (viewModel(); as vm) {
         <div class="flex flex-col">
           <ttt-match-header
